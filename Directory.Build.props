@@ -43,7 +43,7 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <LangVersion Condition="'$(LangVersion)' == ''">14.0</LangVersion>
+    <LangVersion Condition="'$(LangVersion)' == ''">15.0</LangVersion>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <GenerateDocumentationFile Condition="'$(GenerateDocumentationFile)' == ''">true</GenerateDocumentationFile>
     <TreatWarningsAsErrors Condition="'$(TreatWarningsAsErrors)' == ''">true</TreatWarningsAsErrors>
