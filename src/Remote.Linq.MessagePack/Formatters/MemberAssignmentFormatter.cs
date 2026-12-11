@@ -2,43 +2,62 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
+using Aqua.TypeSystem;
 using Remote.Linq.Expressions;
 
-public sealed class MemberAssignmentFormatter : IMessagePackFormatter<MemberAssignment?>
+public sealed partial class MemberAssignmentFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, MemberAssignment?>
 {
-    public static readonly MemberAssignmentFormatter Instance = new();
-
     private const int FieldCount = 2;
 
-    public void Serialize(ref MessagePackWriter writer, MemberAssignment? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, MemberInfo?> _memberInfoFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, Expression?> _expressionFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _memberInfoFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, MemberInfo?>();
+        _expressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, Expression?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, MemberAssignment? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        MemberInfoFormatter.Instance.Serialize(ref writer, value.Member, options);
-        ExpressionFormatter.Instance.Serialize(ref writer, value.Expression, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        _memberInfoFormatter.Serialize(ref buffer, ref state, value.Member);
+        _expressionFormatter.Serialize(ref buffer, ref state, value.Expression);
+        state.Exit();
     }
 
-    public MemberAssignment? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref MemberAssignment? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var member = len > 0 ? MemberInfoFormatter.Instance.Deserialize(ref reader, options) : null;
-        var expr = len > 1 ? ExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        for (var i = FieldCount; i < len; i++)
+        MemberInfo? member = null;
+        Expression? expr = null;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: _memberInfoFormatter.Deserialize(ref buffer, ref state, ref member); break;
+                case 1: _expressionFormatter.Deserialize(ref buffer, ref state, ref expr); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new MemberAssignment { Member = member!, Expression = expr! };
+        state.Exit();
+
+        value = new MemberAssignment { Member = member!, Expression = expr! };
     }
 }

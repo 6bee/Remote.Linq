@@ -4,12 +4,12 @@
     ".NETStandard,Version=v2.0": {
       "aqua-core-protobuf": {
         "type": "Direct",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "U2mCg7eC2Q6cjaWt8ItOVq4tI3xiMboabB4JQm1o2oku5FNr6ikilqRIVpjN4pO/1l9m0FGRjxMGYohFOw4odg==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "G4TWgUUbd4RUhL5uxXI+hWWbkePGgOYleOHx2dLeqS2ETH12f4grmeBomCVx9eWd2igMlbWFLtqlgbSWTwYxKA==",
         "dependencies": {
-          "Google.Protobuf": "3.36.2",
-          "aqua-core": "6.0.0-alpha-004"
+          "Google.Protobuf": "3.37.0",
+          "aqua-core": "6.0.0-alpha-005"
         }
       },
       "aqua.tool.Validation": {
@@ -47,8 +47,8 @@
       },
       "Google.Protobuf": {
         "type": "Transitive",
-        "resolved": "3.36.2",
-        "contentHash": "Ci1q1iJg74qAE5riTA2FbMS0wPbpruPQI/JQ9DrAsRo2VsSxgt1e/pmxGxgrci+pXJEgrSYg2vPl8rrStZkclQ==",
+        "resolved": "3.37.0",
+        "contentHash": "qyfUWUvKx/W+0PKypLFdM664RTkI8fCQPh3+35UsNTCVMstyhBJMmARhH1SsDLiE0tkovexp10QX6wYIPHarSA==",
         "dependencies": {
           "System.Memory": "4.5.3",
           "System.Runtime.CompilerServices.Unsafe": "4.5.2"
@@ -138,17 +138,17 @@
       "remote.linq": {
         "type": "Project",
         "dependencies": {
-          "aqua-core": "[6.0.0-alpha-004, )"
+          "aqua-core": "[6.0.0-alpha-005, )"
         }
       },
       "aqua-core": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "EjQqSNEAFLzlgNLwHpdxpnQb2SGLPoMV23bOseaqStmKYZvIDwbA67chQ+abqIcA6v2RIw4If76byT/TSB51jQ==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "HjzFVoijX0ahmDLb6AB90j8YKwYlEv0N/ivH7lEqbKqaaV54ivXj0PAnSfe7ZQHSiPsNU64OlNTBXlhR/GfitQ==",
         "dependencies": {
           "System.Reflection.Emit": "4.7.0",
-          "System.Text.Json": "10.0.12"
+          "System.Text.Json": "11.0.1"
         }
       },
       "System.Text.Json": {
@@ -179,12 +179,12 @@
     "net10.0": {
       "aqua-core-protobuf": {
         "type": "Direct",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "U2mCg7eC2Q6cjaWt8ItOVq4tI3xiMboabB4JQm1o2oku5FNr6ikilqRIVpjN4pO/1l9m0FGRjxMGYohFOw4odg==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "G4TWgUUbd4RUhL5uxXI+hWWbkePGgOYleOHx2dLeqS2ETH12f4grmeBomCVx9eWd2igMlbWFLtqlgbSWTwYxKA==",
         "dependencies": {
-          "Google.Protobuf": "3.36.2",
-          "aqua-core": "6.0.0-alpha-004"
+          "Google.Protobuf": "3.37.0",
+          "aqua-core": "6.0.0-alpha-005"
         }
       },
       "aqua.tool.Validation": {
@@ -213,8 +213,8 @@
       },
       "Google.Protobuf": {
         "type": "Transitive",
-        "resolved": "3.36.2",
-        "contentHash": "Ci1q1iJg74qAE5riTA2FbMS0wPbpruPQI/JQ9DrAsRo2VsSxgt1e/pmxGxgrci+pXJEgrSYg2vPl8rrStZkclQ=="
+        "resolved": "3.37.0",
+        "contentHash": "qyfUWUvKx/W+0PKypLFdM664RTkI8fCQPh3+35UsNTCVMstyhBJMmARhH1SsDLiE0tkovexp10QX6wYIPHarSA=="
       },
       "PolySharp": {
         "type": "Transitive",
@@ -229,25 +229,25 @@
       "remote.linq": {
         "type": "Project",
         "dependencies": {
-          "aqua-core": "[6.0.0-alpha-004, )"
+          "aqua-core": "[6.0.0-alpha-005, )"
         }
       },
       "aqua-core": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "EjQqSNEAFLzlgNLwHpdxpnQb2SGLPoMV23bOseaqStmKYZvIDwbA67chQ+abqIcA6v2RIw4If76byT/TSB51jQ=="
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "HjzFVoijX0ahmDLb6AB90j8YKwYlEv0N/ivH7lEqbKqaaV54ivXj0PAnSfe7ZQHSiPsNU64OlNTBXlhR/GfitQ=="
       }
     },
     "net11.0": {
       "aqua-core-protobuf": {
         "type": "Direct",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "U2mCg7eC2Q6cjaWt8ItOVq4tI3xiMboabB4JQm1o2oku5FNr6ikilqRIVpjN4pO/1l9m0FGRjxMGYohFOw4odg==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "G4TWgUUbd4RUhL5uxXI+hWWbkePGgOYleOHx2dLeqS2ETH12f4grmeBomCVx9eWd2igMlbWFLtqlgbSWTwYxKA==",
         "dependencies": {
-          "Google.Protobuf": "3.36.2",
-          "aqua-core": "6.0.0-alpha-004"
+          "Google.Protobuf": "3.37.0",
+          "aqua-core": "6.0.0-alpha-005"
         }
       },
       "aqua.tool.Validation": {
@@ -276,8 +276,8 @@
       },
       "Google.Protobuf": {
         "type": "Transitive",
-        "resolved": "3.36.2",
-        "contentHash": "Ci1q1iJg74qAE5riTA2FbMS0wPbpruPQI/JQ9DrAsRo2VsSxgt1e/pmxGxgrci+pXJEgrSYg2vPl8rrStZkclQ=="
+        "resolved": "3.37.0",
+        "contentHash": "qyfUWUvKx/W+0PKypLFdM664RTkI8fCQPh3+35UsNTCVMstyhBJMmARhH1SsDLiE0tkovexp10QX6wYIPHarSA=="
       },
       "PolySharp": {
         "type": "Transitive",
@@ -292,14 +292,14 @@
       "remote.linq": {
         "type": "Project",
         "dependencies": {
-          "aqua-core": "[6.0.0-alpha-004, )"
+          "aqua-core": "[6.0.0-alpha-005, )"
         }
       },
       "aqua-core": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "EjQqSNEAFLzlgNLwHpdxpnQb2SGLPoMV23bOseaqStmKYZvIDwbA67chQ+abqIcA6v2RIw4If76byT/TSB51jQ=="
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "HjzFVoijX0ahmDLb6AB90j8YKwYlEv0N/ivH7lEqbKqaaV54ivXj0PAnSfe7ZQHSiPsNU64OlNTBXlhR/GfitQ=="
       }
     }
   }

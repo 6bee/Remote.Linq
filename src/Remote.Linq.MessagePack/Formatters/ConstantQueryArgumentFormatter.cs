@@ -2,41 +2,57 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
+using Aqua.Dynamic;
 using Remote.Linq.DynamicQuery;
 
-public sealed class ConstantQueryArgumentFormatter : IMessagePackFormatter<ConstantQueryArgument?>
+public sealed partial class ConstantQueryArgumentFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, ConstantQueryArgument?>
 {
-    public static readonly ConstantQueryArgumentFormatter Instance = new();
-
     private const int FieldCount = 1;
 
-    public void Serialize(ref MessagePackWriter writer, ConstantQueryArgument? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, DynamicObject?> _dynamicObjectFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _dynamicObjectFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, DynamicObject?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, ConstantQueryArgument? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        DynamicObjectFormatter.Instance.Serialize(ref writer, value.Value, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        _dynamicObjectFormatter.Serialize(ref buffer, ref state, value.Value);
+        state.Exit();
     }
 
-    public ConstantQueryArgument? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref ConstantQueryArgument? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var val = len > 0 ? DynamicObjectFormatter.Instance.Deserialize(ref reader, options) : null;
-        for (var i = FieldCount; i < len; i++)
+        DynamicObject? val = null;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: _dynamicObjectFormatter.Deserialize(ref buffer, ref state, ref val); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new ConstantQueryArgument { Value = val! };
+        state.Exit();
+
+        value = new ConstantQueryArgument { Value = val! };
     }
 }

@@ -2,45 +2,65 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
+using Aqua.TypeSystem;
 using Remote.Linq.Expressions;
 
-public sealed class MethodCallExpressionFormatter : IMessagePackFormatter<MethodCallExpression?>
+public sealed partial class MethodCallExpressionFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, MethodCallExpression?>
 {
-    public static readonly MethodCallExpressionFormatter Instance = new();
-
     private const int FieldCount = 3;
 
-    public void Serialize(ref MessagePackWriter writer, MethodCallExpression? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, Expression?> _expressionFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, MethodInfo?> _methodFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _expressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, Expression?>();
+        _methodFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, MethodInfo?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, MethodCallExpression? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        ExpressionFormatter.Instance.Serialize(ref writer, value.Instance, options);
-        MethodInfoFormatter.Instance.Serialize(ref writer, value.Method, options);
-        FormatterHelpers.WriteExpressionList(ref writer, value.Arguments, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        _expressionFormatter.Serialize(ref buffer, ref state, value.Instance);
+        _methodFormatter.Serialize(ref buffer, ref state, value.Method);
+        FormatterHelpers.WriteExpressionList(ref buffer, ref state, _expressionFormatter, value.Arguments);
+        state.Exit();
     }
 
-    public MethodCallExpression? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref MethodCallExpression? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var instance = len > 0 ? ExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        var method = len > 1 ? MethodInfoFormatter.Instance.Deserialize(ref reader, options) : null;
-        var args = len > 2 ? FormatterHelpers.ReadExpressionList(ref reader, options) : null;
-        for (var i = FieldCount; i < len; i++)
+        Expression? instance = null;
+        MethodInfo? method = null;
+        List<Expression>? args = null;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: _expressionFormatter.Deserialize(ref buffer, ref state, ref instance); break;
+                case 1: _methodFormatter.Deserialize(ref buffer, ref state, ref method); break;
+                case 2: args = FormatterHelpers.ReadExpressionList(ref buffer, ref state, _expressionFormatter); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new MethodCallExpression { Instance = instance, Method = method!, Arguments = args };
+        state.Exit();
+
+        value = new MethodCallExpression { Instance = instance, Method = method!, Arguments = args };
     }
 }

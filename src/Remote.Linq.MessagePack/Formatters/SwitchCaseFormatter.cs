@@ -4,40 +4,55 @@ namespace Remote.Linq.MessagePack.Formatters;
 
 using Remote.Linq.Expressions;
 
-public sealed class SwitchCaseFormatter : IMessagePackFormatter<SwitchCase?>
+public sealed partial class SwitchCaseFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, SwitchCase?>
 {
-    public static readonly SwitchCaseFormatter Instance = new();
-
     private const int FieldCount = 2;
 
-    public void Serialize(ref MessagePackWriter writer, SwitchCase? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, Expression?> _expressionFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+        => _expressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, Expression?>();
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, SwitchCase? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        ExpressionFormatter.Instance.Serialize(ref writer, value.Body, options);
-        FormatterHelpers.WriteExpressionList(ref writer, value.TestValues, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        _expressionFormatter.Serialize(ref buffer, ref state, value.Body);
+        FormatterHelpers.WriteExpressionList(ref buffer, ref state, _expressionFormatter, value.TestValues);
+        state.Exit();
     }
 
-    public SwitchCase? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref SwitchCase? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var body = len > 0 ? ExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        var testVals = len > 1 ? FormatterHelpers.ReadExpressionList(ref reader, options) : null;
-        for (var i = FieldCount; i < len; i++)
+        Expression? body = null;
+        List<Expression>? testVals = null;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: _expressionFormatter.Deserialize(ref buffer, ref state, ref body); break;
+                case 1: testVals = FormatterHelpers.ReadExpressionList(ref buffer, ref state, _expressionFormatter); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new SwitchCase { Body = body!, TestValues = testVals! };
+        state.Exit();
+
+        value = new SwitchCase { Body = body!, TestValues = testVals! };
     }
 }

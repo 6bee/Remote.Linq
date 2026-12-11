@@ -4,40 +4,57 @@ namespace Remote.Linq.MessagePack.Formatters;
 
 using Remote.Linq.Expressions;
 
-public sealed class InvokeExpressionFormatter : IMessagePackFormatter<InvokeExpression?>
+public sealed partial class InvokeExpressionFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, InvokeExpression?>
 {
-    public static readonly InvokeExpressionFormatter Instance = new();
-
     private const int FieldCount = 2;
 
-    public void Serialize(ref MessagePackWriter writer, InvokeExpression? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, Expression?> _expressionFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _expressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, Expression?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, InvokeExpression? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        ExpressionFormatter.Instance.Serialize(ref writer, value.Expression, options);
-        FormatterHelpers.WriteExpressionList(ref writer, value.Arguments, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        _expressionFormatter.Serialize(ref buffer, ref state, value.Expression);
+        FormatterHelpers.WriteExpressionList(ref buffer, ref state, _expressionFormatter, value.Arguments);
+        state.Exit();
     }
 
-    public InvokeExpression? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref InvokeExpression? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var expr = len > 0 ? ExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        var args = len > 1 ? FormatterHelpers.ReadExpressionList(ref reader, options) : null;
-        for (var i = FieldCount; i < len; i++)
+        Expression? expr = null;
+        List<Expression>? args = null;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: _expressionFormatter.Deserialize(ref buffer, ref state, ref expr); break;
+                case 1: args = FormatterHelpers.ReadExpressionList(ref buffer, ref state, _expressionFormatter); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new InvokeExpression { Expression = expr!, Arguments = args };
+        state.Exit();
+
+        value = new InvokeExpression { Expression = expr!, Arguments = args };
     }
 }

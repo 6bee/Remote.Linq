@@ -2,47 +2,70 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
+using Aqua.TypeSystem;
 using Remote.Linq.Expressions;
 
-public sealed class GotoExpressionFormatter : IMessagePackFormatter<GotoExpression?>
+public sealed partial class GotoExpressionFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, GotoExpression?>
 {
-    public static readonly GotoExpressionFormatter Instance = new();
-
     private const int FieldCount = 4;
 
-    public void Serialize(ref MessagePackWriter writer, GotoExpression? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, LabelTarget?> _labelTargetFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, TypeInfo?> _typeInfoFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, Expression?> _expressionFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _labelTargetFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, LabelTarget?>();
+        _typeInfoFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, TypeInfo?>();
+        _expressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, Expression?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, GotoExpression? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        writer.Write((int)value.Kind);
-        LabelTargetFormatter.Instance.Serialize(ref writer, value.Target, options);
-        TypeInfoFormatter.Instance.Serialize(ref writer, value.Type, options);
-        ExpressionFormatter.Instance.Serialize(ref writer, value.Value, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        buffer.WriteInt32((int)value.Kind);
+        _labelTargetFormatter.Serialize(ref buffer, ref state, value.Target);
+        _typeInfoFormatter.Serialize(ref buffer, ref state, value.Type);
+        _expressionFormatter.Serialize(ref buffer, ref state, value.Value);
+        state.Exit();
     }
 
-    public GotoExpression? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref GotoExpression? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var kind = len > 0 ? (GotoExpressionKind)reader.ReadInt32() : default;
-        var target = len > 1 ? LabelTargetFormatter.Instance.Deserialize(ref reader, options) : null;
-        var type = len > 2 ? TypeInfoFormatter.Instance.Deserialize(ref reader, options) : null;
-        var val = len > 3 ? ExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        for (var i = FieldCount; i < len; i++)
+        GotoExpressionKind kind = default;
+        LabelTarget? target = null;
+        TypeInfo? type = null;
+        Expression? val = null;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: kind = (GotoExpressionKind)buffer.ReadInt32(); break;
+                case 1: _labelTargetFormatter.Deserialize(ref buffer, ref state, ref target); break;
+                case 2: _typeInfoFormatter.Deserialize(ref buffer, ref state, ref type); break;
+                case 3: _expressionFormatter.Deserialize(ref buffer, ref state, ref val); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new GotoExpression { Kind = kind, Target = target!, Type = type, Value = val };
+        state.Exit();
+
+        value = new GotoExpression { Kind = kind, Target = target!, Type = type, Value = val };
     }
 }

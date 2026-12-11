@@ -4,40 +4,59 @@ namespace Remote.Linq.MessagePack.Formatters;
 
 using Remote.Linq.Expressions;
 
-public sealed class LabelExpressionFormatter : IMessagePackFormatter<LabelExpression?>
+public sealed partial class LabelExpressionFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, LabelExpression?>
 {
-    public static readonly LabelExpressionFormatter Instance = new();
-
     private const int FieldCount = 2;
 
-    public void Serialize(ref MessagePackWriter writer, LabelExpression? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, LabelTarget?> _labelTargetFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, Expression?> _expressionFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _labelTargetFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, LabelTarget?>();
+        _expressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, Expression?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, LabelExpression? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        LabelTargetFormatter.Instance.Serialize(ref writer, value.Target, options);
-        ExpressionFormatter.Instance.Serialize(ref writer, value.DefaultValue, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        _labelTargetFormatter.Serialize(ref buffer, ref state, value.Target);
+        _expressionFormatter.Serialize(ref buffer, ref state, value.DefaultValue);
+        state.Exit();
     }
 
-    public LabelExpression? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref LabelExpression? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var target = len > 0 ? LabelTargetFormatter.Instance.Deserialize(ref reader, options) : null;
-        var defaultVal = len > 1 ? ExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        for (var i = FieldCount; i < len; i++)
+        LabelTarget? target = null;
+        Expression? defaultVal = null;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: _labelTargetFormatter.Deserialize(ref buffer, ref state, ref target); break;
+                case 1: _expressionFormatter.Deserialize(ref buffer, ref state, ref defaultVal); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new LabelExpression { Target = target!, DefaultValue = defaultVal };
+        state.Exit();
+
+        value = new LabelExpression { Target = target!, DefaultValue = defaultVal };
     }
 }

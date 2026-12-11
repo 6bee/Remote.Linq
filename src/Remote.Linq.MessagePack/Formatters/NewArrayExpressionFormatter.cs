@@ -2,45 +2,65 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
+using Aqua.TypeSystem;
 using Remote.Linq.Expressions;
 
-public sealed class NewArrayExpressionFormatter : IMessagePackFormatter<NewArrayExpression?>
+public sealed partial class NewArrayExpressionFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, NewArrayExpression?>
 {
-    public static readonly NewArrayExpressionFormatter Instance = new();
-
     private const int FieldCount = 3;
 
-    public void Serialize(ref MessagePackWriter writer, NewArrayExpression? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, TypeInfo?> _typeInfoFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, Expression?> _expressionFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _typeInfoFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, TypeInfo?>();
+        _expressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, Expression?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, NewArrayExpression? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        writer.Write((int)value.NewArrayType);
-        TypeInfoFormatter.Instance.Serialize(ref writer, value.Type, options);
-        FormatterHelpers.WriteExpressionList(ref writer, value.Expressions, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        buffer.WriteInt32((int)value.NewArrayType);
+        _typeInfoFormatter.Serialize(ref buffer, ref state, value.Type);
+        FormatterHelpers.WriteExpressionList(ref buffer, ref state, _expressionFormatter, value.Expressions);
+        state.Exit();
     }
 
-    public NewArrayExpression? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref NewArrayExpression? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var arrayType = len > 0 ? (NewArrayType)reader.ReadInt32() : default;
-        var type = len > 1 ? TypeInfoFormatter.Instance.Deserialize(ref reader, options) : null;
-        var exprs = len > 2 ? FormatterHelpers.ReadExpressionList(ref reader, options) : null;
-        for (var i = FieldCount; i < len; i++)
+        NewArrayType arrayType = default;
+        TypeInfo? type = null;
+        List<Expression>? exprs = null;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: arrayType = (NewArrayType)buffer.ReadInt32(); break;
+                case 1: _typeInfoFormatter.Deserialize(ref buffer, ref state, ref type); break;
+                case 2: exprs = FormatterHelpers.ReadExpressionList(ref buffer, ref state, _expressionFormatter); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new NewArrayExpression { NewArrayType = arrayType, Type = type!, Expressions = exprs! };
+        state.Exit();
+
+        value = new NewArrayExpression { NewArrayType = arrayType, Type = type!, Expressions = exprs! };
     }
 }

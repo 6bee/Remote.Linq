@@ -4,40 +4,59 @@ namespace Remote.Linq.MessagePack.Formatters;
 
 using Remote.Linq.Expressions;
 
-public sealed class ListInitExpressionFormatter : IMessagePackFormatter<ListInitExpression?>
+public sealed partial class ListInitExpressionFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, ListInitExpression?>
 {
-    public static readonly ListInitExpressionFormatter Instance = new();
-
     private const int FieldCount = 2;
 
-    public void Serialize(ref MessagePackWriter writer, ListInitExpression? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, NewExpression?> _newExpressionFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, ElementInit?> _elementInitFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _newExpressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, NewExpression?>();
+        _elementInitFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, ElementInit?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, ListInitExpression? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        NewExpressionFormatter.Instance.Serialize(ref writer, value.NewExpression, options);
-        FormatterHelpers.WriteElementInitList(ref writer, value.Initializers, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        _newExpressionFormatter.Serialize(ref buffer, ref state, value.NewExpression);
+        FormatterHelpers.WriteElementInitList(ref buffer, ref state, _elementInitFormatter, value.Initializers);
+        state.Exit();
     }
 
-    public ListInitExpression? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref ListInitExpression? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var newExpr = len > 0 ? NewExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        var inits = len > 1 ? FormatterHelpers.ReadElementInitList(ref reader, options) : [];
-        for (var i = FieldCount; i < len; i++)
+        NewExpression? newExpr = null;
+        List<ElementInit> inits = [];
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: _newExpressionFormatter.Deserialize(ref buffer, ref state, ref newExpr); break;
+                case 1: inits = FormatterHelpers.ReadElementInitList(ref buffer, ref state, _elementInitFormatter); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new ListInitExpression { NewExpression = newExpr!, Initializers = inits };
+        state.Exit();
+
+        value = new ListInitExpression { NewExpression = newExpr!, Initializers = inits };
     }
 }

@@ -2,47 +2,70 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
+using Aqua.TypeSystem;
 using Remote.Linq.Expressions;
 
-public sealed class CatchBlockFormatter : IMessagePackFormatter<CatchBlock?>
+public sealed partial class CatchBlockFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, CatchBlock?>
 {
-    public static readonly CatchBlockFormatter Instance = new();
-
     private const int FieldCount = 4;
 
-    public void Serialize(ref MessagePackWriter writer, CatchBlock? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, ParameterExpression?> _parameterExpressionFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, Expression?> _expressionFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, TypeInfo?> _typeInfoFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _parameterExpressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, ParameterExpression?>();
+        _expressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, Expression?>();
+        _typeInfoFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, TypeInfo?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, CatchBlock? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        ParameterExpressionFormatter.Instance.Serialize(ref writer, value.Variable, options);
-        ExpressionFormatter.Instance.Serialize(ref writer, value.Filter, options);
-        ExpressionFormatter.Instance.Serialize(ref writer, value.Body, options);
-        TypeInfoFormatter.Instance.Serialize(ref writer, value.Test, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        _parameterExpressionFormatter.Serialize(ref buffer, ref state, value.Variable);
+        _expressionFormatter.Serialize(ref buffer, ref state, value.Filter);
+        _expressionFormatter.Serialize(ref buffer, ref state, value.Body);
+        _typeInfoFormatter.Serialize(ref buffer, ref state, value.Test);
+        state.Exit();
     }
 
-    public CatchBlock? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref CatchBlock? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var variable = len > 0 ? ParameterExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        var filter = len > 1 ? ExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        var body = len > 2 ? ExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        var test = len > 3 ? TypeInfoFormatter.Instance.Deserialize(ref reader, options) : null;
-        for (var i = FieldCount; i < len; i++)
+        ParameterExpression? variable = null;
+        Expression? filter = null;
+        Expression? body = null;
+        TypeInfo? test = null;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: _parameterExpressionFormatter.Deserialize(ref buffer, ref state, ref variable); break;
+                case 1: _expressionFormatter.Deserialize(ref buffer, ref state, ref filter); break;
+                case 2: _expressionFormatter.Deserialize(ref buffer, ref state, ref body); break;
+                case 3: _typeInfoFormatter.Deserialize(ref buffer, ref state, ref test); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new CatchBlock { Variable = variable, Filter = filter, Body = body!, Test = test! };
+        state.Exit();
+
+        value = new CatchBlock { Variable = variable, Filter = filter, Body = body!, Test = test! };
     }
 }

@@ -4,12 +4,12 @@
     ".NETStandard,Version=v2.0": {
       "aqua-core-newtonsoft-json": {
         "type": "Direct",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "Xj7zZNGyHH+VtPx7dajifcew/A8UXb1Kkg7+lbEvUhIJFnHSsCJVUOXEqEMVZmUF4NQ4jvQHOfSRiYxKLKgjTQ==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "tmZYI91qS5leIxawEd8k617GDjiHxYSvgVk8lx8YCs7vHwZ4An8oZjI3/n0txgcm6m6I6aQLZPSwC+tEZDpkPw==",
         "dependencies": {
           "Newtonsoft.Json": "13.0.4",
-          "aqua-core": "6.0.0-alpha-004"
+          "aqua-core": "6.0.0-alpha-005"
         }
       },
       "aqua.tool.Validation": {
@@ -128,17 +128,17 @@
       "remote.linq": {
         "type": "Project",
         "dependencies": {
-          "aqua-core": "[6.0.0-alpha-004, )"
+          "aqua-core": "[6.0.0-alpha-005, )"
         }
       },
       "aqua-core": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "EjQqSNEAFLzlgNLwHpdxpnQb2SGLPoMV23bOseaqStmKYZvIDwbA67chQ+abqIcA6v2RIw4If76byT/TSB51jQ==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "HjzFVoijX0ahmDLb6AB90j8YKwYlEv0N/ivH7lEqbKqaaV54ivXj0PAnSfe7ZQHSiPsNU64OlNTBXlhR/GfitQ==",
         "dependencies": {
           "System.Reflection.Emit": "4.7.0",
-          "System.Text.Json": "10.0.12"
+          "System.Text.Json": "11.0.1"
         }
       },
       "System.Text.Json": {

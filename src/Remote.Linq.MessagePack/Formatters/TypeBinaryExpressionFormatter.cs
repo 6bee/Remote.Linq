@@ -2,43 +2,62 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
+using Aqua.TypeSystem;
 using Remote.Linq.Expressions;
 
-public sealed class TypeBinaryExpressionFormatter : IMessagePackFormatter<TypeBinaryExpression?>
+public sealed partial class TypeBinaryExpressionFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, TypeBinaryExpression?>
 {
-    public static readonly TypeBinaryExpressionFormatter Instance = new();
-
     private const int FieldCount = 2;
 
-    public void Serialize(ref MessagePackWriter writer, TypeBinaryExpression? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, Expression?> _expressionFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, TypeInfo?> _typeInfoFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _expressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, Expression?>();
+        _typeInfoFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, TypeInfo?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, TypeBinaryExpression? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        ExpressionFormatter.Instance.Serialize(ref writer, value.Expression, options);
-        TypeInfoFormatter.Instance.Serialize(ref writer, value.TypeOperand, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        _expressionFormatter.Serialize(ref buffer, ref state, value.Expression);
+        _typeInfoFormatter.Serialize(ref buffer, ref state, value.TypeOperand);
+        state.Exit();
     }
 
-    public TypeBinaryExpression? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref TypeBinaryExpression? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var expr = len > 0 ? ExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        var typeOp = len > 1 ? TypeInfoFormatter.Instance.Deserialize(ref reader, options) : null;
-        for (var i = FieldCount; i < len; i++)
+        Expression? expr = null;
+        TypeInfo? typeOp = null;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: _expressionFormatter.Deserialize(ref buffer, ref state, ref expr); break;
+                case 1: _typeInfoFormatter.Deserialize(ref buffer, ref state, ref typeOp); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new TypeBinaryExpression { Expression = expr!, TypeOperand = typeOp! };
+        state.Exit();
+
+        value = new TypeBinaryExpression { Expression = expr!, TypeOperand = typeOp! };
     }
 }

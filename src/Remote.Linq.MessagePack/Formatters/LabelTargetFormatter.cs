@@ -2,45 +2,63 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
+using Aqua.TypeSystem;
 using Remote.Linq.Expressions;
 
-public sealed class LabelTargetFormatter : IMessagePackFormatter<LabelTarget?>
+public sealed partial class LabelTargetFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, LabelTarget?>
 {
-    public static readonly LabelTargetFormatter Instance = new();
-
     private const int FieldCount = 3;
 
-    public void Serialize(ref MessagePackWriter writer, LabelTarget? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, TypeInfo?> _typeInfoFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _typeInfoFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, TypeInfo?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, LabelTarget? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        writer.Write(value.Name);
-        TypeInfoFormatter.Instance.Serialize(ref writer, value.Type, options);
-        writer.Write(value.InstanceId);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        buffer.WriteString(value.Name);
+        _typeInfoFormatter.Serialize(ref buffer, ref state, value.Type);
+        buffer.WriteInt32(value.InstanceId);
+        state.Exit();
     }
 
-    public LabelTarget? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref LabelTarget? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var name = len > 0 ? reader.ReadString() : null;
-        var type = len > 1 ? TypeInfoFormatter.Instance.Deserialize(ref reader, options) : null;
-        var id = len > 2 ? reader.ReadInt32() : 0;
-        for (var i = FieldCount; i < len; i++)
+        string? name = null;
+        TypeInfo? type = null;
+        int id = 0;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: name = buffer.ReadString(); break;
+                case 1: _typeInfoFormatter.Deserialize(ref buffer, ref state, ref type); break;
+                case 2: id = buffer.ReadInt32(); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new LabelTarget { Name = name, Type = type, InstanceId = id };
+        state.Exit();
+
+        value = new LabelTarget { Name = name, Type = type, InstanceId = id };
     }
 }

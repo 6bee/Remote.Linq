@@ -2,43 +2,62 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
+using Aqua.TypeSystem;
 using Remote.Linq.Expressions;
 
-public sealed class MemberMemberBindingFormatter : IMessagePackFormatter<MemberMemberBinding?>
+public sealed partial class MemberMemberBindingFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, MemberMemberBinding?>
 {
-    public static readonly MemberMemberBindingFormatter Instance = new();
-
     private const int FieldCount = 2;
 
-    public void Serialize(ref MessagePackWriter writer, MemberMemberBinding? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, MemberInfo?> _memberInfoFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, MemberBinding?> _memberBindingFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _memberInfoFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, MemberInfo?>();
+        _memberBindingFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, MemberBinding?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, MemberMemberBinding? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        MemberInfoFormatter.Instance.Serialize(ref writer, value.Member, options);
-        FormatterHelpers.WriteMemberBindingList(ref writer, value.Bindings, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        _memberInfoFormatter.Serialize(ref buffer, ref state, value.Member);
+        FormatterHelpers.WriteMemberBindingList(ref buffer, ref state, _memberBindingFormatter, value.Bindings);
+        state.Exit();
     }
 
-    public MemberMemberBinding? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref MemberMemberBinding? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var member = len > 0 ? MemberInfoFormatter.Instance.Deserialize(ref reader, options) : null;
-        var bindings = len > 1 ? FormatterHelpers.ReadMemberBindingList(ref reader, options) : [];
-        for (var i = FieldCount; i < len; i++)
+        MemberInfo? member = null;
+        List<MemberBinding> bindings = [];
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: _memberInfoFormatter.Deserialize(ref buffer, ref state, ref member); break;
+                case 1: bindings = FormatterHelpers.ReadMemberBindingList(ref buffer, ref state, _memberBindingFormatter); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new MemberMemberBinding { Member = member!, Bindings = bindings };
+        state.Exit();
+
+        value = new MemberMemberBinding { Member = member!, Bindings = bindings };
     }
 }

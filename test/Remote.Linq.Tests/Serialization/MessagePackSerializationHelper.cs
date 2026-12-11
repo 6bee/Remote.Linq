@@ -8,7 +8,7 @@ public static class MessagePackSerializationHelper
 {
     public static T Clone<T>(this T graph)
     {
-        var options = MessagePackSerializerOptions.Standard.ConfigureRemoteLinq();
+        var options = MessagePackSerializerOptions.Default.ConfigureRemoteLinq();
         var data = MessagePackSerializer.Serialize(graph, options);
         return MessagePackSerializer.Deserialize<T>(data, options)!;
     }

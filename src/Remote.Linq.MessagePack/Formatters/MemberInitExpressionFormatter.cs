@@ -4,40 +4,59 @@ namespace Remote.Linq.MessagePack.Formatters;
 
 using Remote.Linq.Expressions;
 
-public sealed class MemberInitExpressionFormatter : IMessagePackFormatter<MemberInitExpression?>
+public sealed partial class MemberInitExpressionFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, MemberInitExpression?>
 {
-    public static readonly MemberInitExpressionFormatter Instance = new();
-
     private const int FieldCount = 2;
 
-    public void Serialize(ref MessagePackWriter writer, MemberInitExpression? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, NewExpression?> _newExpressionFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, MemberBinding?> _memberBindingFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _newExpressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, NewExpression?>();
+        _memberBindingFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, MemberBinding?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, MemberInitExpression? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        NewExpressionFormatter.Instance.Serialize(ref writer, value.NewExpression, options);
-        FormatterHelpers.WriteMemberBindingList(ref writer, value.Bindings, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        _newExpressionFormatter.Serialize(ref buffer, ref state, value.NewExpression);
+        FormatterHelpers.WriteMemberBindingList(ref buffer, ref state, _memberBindingFormatter, value.Bindings);
+        state.Exit();
     }
 
-    public MemberInitExpression? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref MemberInitExpression? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var newExpr = len > 0 ? NewExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        var bindings = len > 1 ? FormatterHelpers.ReadMemberBindingList(ref reader, options) : [];
-        for (var i = FieldCount; i < len; i++)
+        NewExpression? newExpr = null;
+        List<MemberBinding> bindings = [];
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: _newExpressionFormatter.Deserialize(ref buffer, ref state, ref newExpr); break;
+                case 1: bindings = FormatterHelpers.ReadMemberBindingList(ref buffer, ref state, _memberBindingFormatter); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new MemberInitExpression { NewExpression = newExpr!, Bindings = bindings };
+        state.Exit();
+
+        value = new MemberInitExpression { NewExpression = newExpr!, Bindings = bindings };
     }
 }

@@ -4,12 +4,12 @@
     ".NETStandard,Version=v2.0": {
       "aqua-core": {
         "type": "Direct",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "EjQqSNEAFLzlgNLwHpdxpnQb2SGLPoMV23bOseaqStmKYZvIDwbA67chQ+abqIcA6v2RIw4If76byT/TSB51jQ==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "HjzFVoijX0ahmDLb6AB90j8YKwYlEv0N/ivH7lEqbKqaaV54ivXj0PAnSfe7ZQHSiPsNU64OlNTBXlhR/GfitQ==",
         "dependencies": {
           "System.Reflection.Emit": "4.7.0",
-          "System.Text.Json": "10.0.12"
+          "System.Text.Json": "11.0.1"
         }
       },
       "aqua.tool.Validation": {
@@ -148,11 +148,11 @@
     ".NETStandard,Version=v2.1": {
       "aqua-core": {
         "type": "Direct",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "EjQqSNEAFLzlgNLwHpdxpnQb2SGLPoMV23bOseaqStmKYZvIDwbA67chQ+abqIcA6v2RIw4If76byT/TSB51jQ==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "HjzFVoijX0ahmDLb6AB90j8YKwYlEv0N/ivH7lEqbKqaaV54ivXj0PAnSfe7ZQHSiPsNU64OlNTBXlhR/GfitQ==",
         "dependencies": {
-          "System.Text.Json": "10.0.12"
+          "System.Text.Json": "11.0.1"
         }
       },
       "aqua.tool.Validation": {
@@ -222,9 +222,9 @@
     "net10.0": {
       "aqua-core": {
         "type": "Direct",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "EjQqSNEAFLzlgNLwHpdxpnQb2SGLPoMV23bOseaqStmKYZvIDwbA67chQ+abqIcA6v2RIw4If76byT/TSB51jQ=="
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "HjzFVoijX0ahmDLb6AB90j8YKwYlEv0N/ivH7lEqbKqaaV54ivXj0PAnSfe7ZQHSiPsNU64OlNTBXlhR/GfitQ=="
       },
       "aqua.tool.Validation": {
         "type": "Direct",
@@ -258,9 +258,9 @@
     "net11.0": {
       "aqua-core": {
         "type": "Direct",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "EjQqSNEAFLzlgNLwHpdxpnQb2SGLPoMV23bOseaqStmKYZvIDwbA67chQ+abqIcA6v2RIw4If76byT/TSB51jQ=="
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "HjzFVoijX0ahmDLb6AB90j8YKwYlEv0N/ivH7lEqbKqaaV54ivXj0PAnSfe7ZQHSiPsNU64OlNTBXlhR/GfitQ=="
       },
       "aqua.tool.Validation": {
         "type": "Direct",

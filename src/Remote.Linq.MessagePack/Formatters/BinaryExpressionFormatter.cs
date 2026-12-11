@@ -2,52 +2,77 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
+using Aqua.TypeSystem;
 using Remote.Linq.Expressions;
 
-public sealed class BinaryExpressionFormatter : IMessagePackFormatter<BinaryExpression?>
+public sealed partial class BinaryExpressionFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, BinaryExpression?>
 {
-    public static readonly BinaryExpressionFormatter Instance = new();
-
     private const int FieldCount = 6;
 
-    public void Serialize(ref MessagePackWriter writer, BinaryExpression? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, Expression?> _expressionFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, MethodInfo?> _methodFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, LambdaExpression?> _lambdaExpressionFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _expressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, Expression?>();
+        _methodFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, MethodInfo?>();
+        _lambdaExpressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, LambdaExpression?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, BinaryExpression? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        writer.Write((int)value.BinaryOperator);
-        ExpressionFormatter.Instance.Serialize(ref writer, value.LeftOperand, options);
-        ExpressionFormatter.Instance.Serialize(ref writer, value.RightOperand, options);
-        writer.Write(value.IsLiftedToNull);
-        MethodInfoFormatter.Instance.Serialize(ref writer, value.Method, options);
-        LambdaExpressionFormatter.Instance.Serialize(ref writer, value.Conversion, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        buffer.WriteInt32((int)value.BinaryOperator);
+        _expressionFormatter.Serialize(ref buffer, ref state, value.LeftOperand);
+        _expressionFormatter.Serialize(ref buffer, ref state, value.RightOperand);
+        buffer.WriteBoolean(value.IsLiftedToNull);
+        _methodFormatter.Serialize(ref buffer, ref state, value.Method);
+        _lambdaExpressionFormatter.Serialize(ref buffer, ref state, value.Conversion);
+        state.Exit();
     }
 
-    public BinaryExpression? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref BinaryExpression? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var op = len > 0 ? (BinaryOperator)reader.ReadInt32() : default;
-        var left = len > 1 ? ExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        var right = len > 2 ? ExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        var isLifted = len > 3 && reader.ReadBoolean();
-        var method = len > 4 ? MethodInfoFormatter.Instance.Deserialize(ref reader, options) : null;
-        var conversion = len > 5 ? LambdaExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        for (var i = FieldCount; i < len; i++)
+        var op = default(BinaryOperator);
+        Expression? left = null;
+        Expression? right = null;
+        var isLifted = false;
+        MethodInfo? method = null;
+        LambdaExpression? conversion = null;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: op = (BinaryOperator)buffer.ReadInt32(); break;
+                case 1: _expressionFormatter.Deserialize(ref buffer, ref state, ref left); break;
+                case 2: _expressionFormatter.Deserialize(ref buffer, ref state, ref right); break;
+                case 3: isLifted = buffer.ReadBoolean(); break;
+                case 4: _methodFormatter.Deserialize(ref buffer, ref state, ref method); break;
+                case 5: _lambdaExpressionFormatter.Deserialize(ref buffer, ref state, ref conversion); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new BinaryExpression
+        state.Exit();
+
+        value = new BinaryExpression
         {
             BinaryOperator = op,
             LeftOperand = left!,

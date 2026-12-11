@@ -2,43 +2,62 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
+using Aqua.TypeSystem;
 using Remote.Linq.Expressions;
 
-public sealed class ElementInitFormatter : IMessagePackFormatter<ElementInit?>
+public sealed partial class ElementInitFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, ElementInit?>
 {
-    public static readonly ElementInitFormatter Instance = new();
-
     private const int FieldCount = 2;
 
-    public void Serialize(ref MessagePackWriter writer, ElementInit? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, MethodInfo?> _methodFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, Expression?> _expressionFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _methodFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, MethodInfo?>();
+        _expressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, Expression?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, ElementInit? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        MethodInfoFormatter.Instance.Serialize(ref writer, value.AddMethod, options);
-        FormatterHelpers.WriteExpressionList(ref writer, value.Arguments, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        _methodFormatter.Serialize(ref buffer, ref state, value.AddMethod);
+        FormatterHelpers.WriteExpressionList(ref buffer, ref state, _expressionFormatter, value.Arguments);
+        state.Exit();
     }
 
-    public ElementInit? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref ElementInit? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var addMethod = len > 0 ? MethodInfoFormatter.Instance.Deserialize(ref reader, options) : null;
-        var args = len > 1 ? FormatterHelpers.ReadExpressionList(ref reader, options) : null;
-        for (var i = FieldCount; i < len; i++)
+        MethodInfo? addMethod = null;
+        List<Expression>? args = null;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: _methodFormatter.Deserialize(ref buffer, ref state, ref addMethod); break;
+                case 1: args = FormatterHelpers.ReadExpressionList(ref buffer, ref state, _expressionFormatter); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new ElementInit { AddMethod = addMethod!, Arguments = args! };
+        state.Exit();
+
+        value = new ElementInit { AddMethod = addMethod!, Arguments = args! };
     }
 }

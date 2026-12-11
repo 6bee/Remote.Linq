@@ -511,7 +511,7 @@
       "remote.linq": {
         "type": "Project",
         "dependencies": {
-          "aqua-core": "[6.0.0-alpha-004, )"
+          "aqua-core": "[6.0.0-alpha-005, )"
         }
       },
       "remote.linq.entityframeworkcore": {
@@ -523,12 +523,12 @@
       },
       "aqua-core": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "EjQqSNEAFLzlgNLwHpdxpnQb2SGLPoMV23bOseaqStmKYZvIDwbA67chQ+abqIcA6v2RIw4If76byT/TSB51jQ==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "HjzFVoijX0ahmDLb6AB90j8YKwYlEv0N/ivH7lEqbKqaaV54ivXj0PAnSfe7ZQHSiPsNU64OlNTBXlhR/GfitQ==",
         "dependencies": {
           "System.Reflection.Emit": "4.7.0",
-          "System.Text.Json": "10.0.12"
+          "System.Text.Json": "11.0.1"
         }
       },
       "System.Text.Json": {
@@ -940,7 +940,7 @@
       "remote.linq": {
         "type": "Project",
         "dependencies": {
-          "aqua-core": "[6.0.0-alpha-004, )"
+          "aqua-core": "[6.0.0-alpha-005, )"
         }
       },
       "remote.linq.entityframeworkcore": {
@@ -952,9 +952,9 @@
       },
       "aqua-core": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "EjQqSNEAFLzlgNLwHpdxpnQb2SGLPoMV23bOseaqStmKYZvIDwbA67chQ+abqIcA6v2RIw4If76byT/TSB51jQ=="
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "HjzFVoijX0ahmDLb6AB90j8YKwYlEv0N/ivH7lEqbKqaaV54ivXj0PAnSfe7ZQHSiPsNU64OlNTBXlhR/GfitQ=="
       },
       "Microsoft.EntityFrameworkCore": {
         "type": "CentralTransitive",
@@ -1274,7 +1274,7 @@
       "remote.linq": {
         "type": "Project",
         "dependencies": {
-          "aqua-core": "[6.0.0-alpha-004, )"
+          "aqua-core": "[6.0.0-alpha-005, )"
         }
       },
       "remote.linq.entityframeworkcore": {
@@ -1286,9 +1286,9 @@
       },
       "aqua-core": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "EjQqSNEAFLzlgNLwHpdxpnQb2SGLPoMV23bOseaqStmKYZvIDwbA67chQ+abqIcA6v2RIw4If76byT/TSB51jQ=="
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "HjzFVoijX0ahmDLb6AB90j8YKwYlEv0N/ivH7lEqbKqaaV54ivXj0PAnSfe7ZQHSiPsNU64OlNTBXlhR/GfitQ=="
       },
       "Microsoft.EntityFrameworkCore": {
         "type": "CentralTransitive",

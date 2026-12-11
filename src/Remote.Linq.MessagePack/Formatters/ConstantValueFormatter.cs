@@ -2,83 +2,146 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
 using Remote.Linq.DynamicQuery;
 
-/// <summary>Tagged-union formatter for <c>ConstantExpression.Value</c> — not registered in resolver.</summary>
+/// <summary>Tagged-union formatter for <c>ConstantExpression.Value</c> — not registered in the factory.</summary>
 /// <remarks>Tags: 0=Aqua fallback, 1=ConstantQueryArgument, 2=VariableQueryArgument,
 /// 3=VariableQueryArgumentList, 4=SubstitutionValue, 5=QueryableResourceDescriptor.</remarks>
-public sealed class ConstantValueFormatter : IMessagePackFormatter<object?>
+/// <typeparam name="TWriteBuffer">The write buffer type.</typeparam>
+/// <typeparam name="TReadBuffer">The read buffer type.</typeparam>
+public sealed partial class ConstantValueFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, object?>
 {
-    public static readonly ConstantValueFormatter Instance = new();
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, object?> _objectFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, ConstantQueryArgument?> _constantQueryArgumentFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, VariableQueryArgument?> _variableQueryArgumentFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, VariableQueryArgumentList?> _variableQueryArgumentListFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, SubstitutionValue?> _substitutionValueFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, QueryableResourceDescriptor?> _queryableResourceDescriptorFormatter = null!;
 
-    public void Serialize(ref MessagePackWriter writer, object? value, MessagePackSerializerOptions options)
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _objectFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, object?>();
+        _constantQueryArgumentFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, ConstantQueryArgument?>();
+        _variableQueryArgumentFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, VariableQueryArgument?>();
+        _variableQueryArgumentListFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, VariableQueryArgumentList?>();
+        _substitutionValueFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, SubstitutionValue?>();
+        _queryableResourceDescriptorFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, QueryableResourceDescriptor?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, object? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(2);
+        state.Enter();
+        buffer.WriteArrayHeader(2);
         switch (value)
         {
             case ConstantQueryArgument cqa:
-                writer.Write((byte)1);
-                ConstantQueryArgumentFormatter.Instance.Serialize(ref writer, cqa, options);
+                buffer.WriteByte(1);
+                _constantQueryArgumentFormatter.Serialize(ref buffer, ref state, cqa);
                 break;
             case VariableQueryArgument vqa:
-                writer.Write((byte)2);
-                VariableQueryArgumentFormatter.Instance.Serialize(ref writer, vqa, options);
+                buffer.WriteByte(2);
+                _variableQueryArgumentFormatter.Serialize(ref buffer, ref state, vqa);
                 break;
             case VariableQueryArgumentList vqal:
-                writer.Write((byte)3);
-                VariableQueryArgumentListFormatter.Instance.Serialize(ref writer, vqal, options);
+                buffer.WriteByte(3);
+                _variableQueryArgumentListFormatter.Serialize(ref buffer, ref state, vqal);
                 break;
             case SubstitutionValue sv:
-                writer.Write((byte)4);
-                SubstitutionValueFormatter.Instance.Serialize(ref writer, sv, options);
+                buffer.WriteByte(4);
+                _substitutionValueFormatter.Serialize(ref buffer, ref state, sv);
                 break;
             case QueryableResourceDescriptor qrd:
-                writer.Write((byte)5);
-                QueryableResourceDescriptorFormatter.Instance.Serialize(ref writer, qrd, options);
+                buffer.WriteByte(5);
+                _queryableResourceDescriptorFormatter.Serialize(ref buffer, ref state, qrd);
                 break;
             default:
-                writer.Write((byte)0);
-                AquaValueFormatter.Instance.Serialize(ref writer, value, options);
+                buffer.WriteByte(0);
+                _objectFormatter.Serialize(ref buffer, ref state, value);
                 break;
         }
+
+        state.Exit();
     }
 
-    public object? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref object? value)
     {
-        if (reader.TryReadNil())
+        value = null;
+        if (buffer.TryReadNil())
         {
-            return null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        if (len < 1)
+        state.Enter();
+        var len = buffer.ReadArrayHeader(ref state);
+        if (len > 0)
         {
-            return null;
+            var tag = buffer.ReadByte();
+            switch (tag)
+            {
+                case 0:
+                    {
+                        object? x = null;
+                        _objectFormatter.Deserialize(ref buffer, ref state, ref x);
+                        value = x;
+                        break;
+                    }
+
+                case 1:
+                    {
+                        ConstantQueryArgument? x = null;
+                        _constantQueryArgumentFormatter.Deserialize(ref buffer, ref state, ref x);
+                        value = x;
+                        break;
+                    }
+
+                case 2:
+                    {
+                        VariableQueryArgument? x = null;
+                        _variableQueryArgumentFormatter.Deserialize(ref buffer, ref state, ref x);
+                        value = x;
+                        break;
+                    }
+
+                case 3:
+                    {
+                        VariableQueryArgumentList? x = null;
+                        _variableQueryArgumentListFormatter.Deserialize(ref buffer, ref state, ref x);
+                        value = x;
+                        break;
+                    }
+
+                case 4:
+                    {
+                        SubstitutionValue? x = null;
+                        _substitutionValueFormatter.Deserialize(ref buffer, ref state, ref x);
+                        value = x;
+                        break;
+                    }
+
+                case 5:
+                    {
+                        QueryableResourceDescriptor? x = null;
+                        _queryableResourceDescriptorFormatter.Deserialize(ref buffer, ref state, ref x);
+                        value = x;
+                        break;
+                    }
+
+                default:
+                    throw new MessagePackSerializationException($"Unknown constant value tag: {tag}");
+            }
+
+            for (var i = 2; i < len; i++)
+            {
+                buffer.Skip();
+            }
         }
 
-        var tag = reader.ReadByte();
-        object? result = tag switch
-        {
-            0 => AquaValueFormatter.Instance.Deserialize(ref reader, options),
-            1 => ConstantQueryArgumentFormatter.Instance.Deserialize(ref reader, options),
-            2 => VariableQueryArgumentFormatter.Instance.Deserialize(ref reader, options),
-            3 => VariableQueryArgumentListFormatter.Instance.Deserialize(ref reader, options),
-            4 => SubstitutionValueFormatter.Instance.Deserialize(ref reader, options),
-            5 => QueryableResourceDescriptorFormatter.Instance.Deserialize(ref reader, options),
-            _ => throw new MessagePackSerializationException($"Unknown constant value tag: {tag}"),
-        };
-        for (var i = 2; i < len; i++)
-        {
-            reader.Skip();
-        }
-
-        return result;
+        state.Exit();
     }
 }

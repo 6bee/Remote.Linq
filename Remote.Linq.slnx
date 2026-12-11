@@ -30,6 +30,7 @@
     <Project Path="test/Remote.Linq.Async.Queryable.Tests/Remote.Linq.Async.Queryable.Tests.csproj" />
     <Project Path="test/Remote.Linq.EntityFramework.Tests/Remote.Linq.EntityFramework.Tests.csproj" />
     <Project Path="test/Remote.Linq.EntityFrameworkCore.Tests/Remote.Linq.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="test/Remote.Linq.MessagePack.Tests/Remote.Linq.MessagePack.Tests.csproj" />
     <Project Path="test/Remote.Linq.Tests/Remote.Linq.Tests.csproj" />
   </Folder>
 </Solution>

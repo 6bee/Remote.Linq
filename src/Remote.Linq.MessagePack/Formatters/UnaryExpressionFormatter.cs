@@ -2,47 +2,70 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
+using Aqua.TypeSystem;
 using Remote.Linq.Expressions;
 
-public sealed class UnaryExpressionFormatter : IMessagePackFormatter<UnaryExpression?>
+public sealed partial class UnaryExpressionFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, UnaryExpression?>
 {
-    public static readonly UnaryExpressionFormatter Instance = new();
-
     private const int FieldCount = 4;
 
-    public void Serialize(ref MessagePackWriter writer, UnaryExpression? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, Expression?> _expressionFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, TypeInfo?> _typeInfoFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, MethodInfo?> _methodFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _expressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, Expression?>();
+        _typeInfoFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, TypeInfo?>();
+        _methodFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, MethodInfo?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, UnaryExpression? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        writer.Write((int)value.UnaryOperator);
-        ExpressionFormatter.Instance.Serialize(ref writer, value.Operand, options);
-        TypeInfoFormatter.Instance.Serialize(ref writer, value.Type, options);
-        MethodInfoFormatter.Instance.Serialize(ref writer, value.Method, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        buffer.WriteInt32((int)value.UnaryOperator);
+        _expressionFormatter.Serialize(ref buffer, ref state, value.Operand);
+        _typeInfoFormatter.Serialize(ref buffer, ref state, value.Type);
+        _methodFormatter.Serialize(ref buffer, ref state, value.Method);
+        state.Exit();
     }
 
-    public UnaryExpression? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref UnaryExpression? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var op = len > 0 ? (UnaryOperator)reader.ReadInt32() : default;
-        var operand = len > 1 ? ExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        var type = len > 2 ? TypeInfoFormatter.Instance.Deserialize(ref reader, options) : null;
-        var method = len > 3 ? MethodInfoFormatter.Instance.Deserialize(ref reader, options) : null;
-        for (var i = FieldCount; i < len; i++)
+        UnaryOperator op = default;
+        Expression? operand = null;
+        TypeInfo? type = null;
+        MethodInfo? method = null;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: op = (UnaryOperator)buffer.ReadInt32(); break;
+                case 1: _expressionFormatter.Deserialize(ref buffer, ref state, ref operand); break;
+                case 2: _typeInfoFormatter.Deserialize(ref buffer, ref state, ref type); break;
+                case 3: _methodFormatter.Deserialize(ref buffer, ref state, ref method); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new UnaryExpression { UnaryOperator = op, Operand = operand!, Type = type!, Method = method };
+        state.Exit();
+
+        value = new UnaryExpression { UnaryOperator = op, Operand = operand!, Type = type!, Method = method };
     }
 }

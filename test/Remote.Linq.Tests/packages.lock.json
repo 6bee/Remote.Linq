@@ -86,8 +86,8 @@
       },
       "Google.Protobuf": {
         "type": "Transitive",
-        "resolved": "3.36.2",
-        "contentHash": "Ci1q1iJg74qAE5riTA2FbMS0wPbpruPQI/JQ9DrAsRo2VsSxgt1e/pmxGxgrci+pXJEgrSYg2vPl8rrStZkclQ==",
+        "resolved": "3.37.0",
+        "contentHash": "qyfUWUvKx/W+0PKypLFdM664RTkI8fCQPh3+35UsNTCVMstyhBJMmARhH1SsDLiE0tkovexp10QX6wYIPHarSA==",
         "dependencies": {
           "System.Memory": "4.5.3",
           "System.Runtime.CompilerServices.Unsafe": "4.5.2"
@@ -95,28 +95,17 @@
       },
       "MessagePack": {
         "type": "Transitive",
-        "resolved": "3.1.9",
-        "contentHash": "9IuUiOycxveb2R4RER5yQl7qYHMeRRMghOFuI/c+A8aX8j0zEzJ9QJD0u3Sr3MrNewUUkqOcTVLW9Zn6odZyIQ==",
+        "resolved": "4.1.1",
+        "contentHash": "K3Nf2mwp+yeFfZpmKrCMiJqrdMIUGrIxp0HwzO7JOfkWz4uxel4A3cczaZP5VOUUFVxmKyfOiwCzaQwQqEl5kw==",
         "dependencies": {
-          "MessagePack.Annotations": "3.1.9",
-          "MessagePackAnalyzer": "3.1.9",
           "Microsoft.Bcl.AsyncInterfaces": "8.0.0",
-          "Microsoft.NET.StringTools": "17.11.4",
+          "SerializerFoundation": "1.4.2",
           "System.Collections.Immutable": "8.0.0",
-          "System.Memory": "4.5.5",
-          "System.Runtime.CompilerServices.Unsafe": "6.0.0",
-          "System.Threading.Tasks.Extensions": "4.5.4"
+          "System.IO.Pipelines": "8.0.0",
+          "System.Memory": "4.6.3",
+          "System.Runtime.CompilerServices.Unsafe": "6.1.2",
+          "System.Text.Json": "8.0.5"
         }
-      },
-      "MessagePack.Annotations": {
-        "type": "Transitive",
-        "resolved": "3.1.9",
-        "contentHash": "bd+/udHmQECcfdcnlLHXR+/5Oc+UdQTEwZI5M1xw8Olymcb7SPXHleMxkkBkSLiK2+fpmY+0uAR7Jy3oiPPhKA=="
-      },
-      "MessagePackAnalyzer": {
-        "type": "Transitive",
-        "resolved": "3.1.9",
-        "contentHash": "/nMSlVz4p8BjlPbgxgBfE9kHyObHvmjczShWp2rGeKMH7oVEyPd0a3Fcd6yO3Xf36Jsf2ax/VvhV28Z7F5ibmQ=="
       },
       "Microsoft.ApplicationInsights": {
         "type": "Transitive",
@@ -242,15 +231,6 @@
           "System.Runtime.CompilerServices.Unsafe": "6.1.2"
         }
       },
-      "Microsoft.NET.StringTools": {
-        "type": "Transitive",
-        "resolved": "17.11.4",
-        "contentHash": "mudqUHhNpeqIdJoUx2YDWZO/I9uEDYVowan89R6wsomfnUJQk6HteoQTlNjZDixhT2B4IXMkMtgZtoceIjLRmA==",
-        "dependencies": {
-          "System.Memory": "4.5.5",
-          "System.Runtime.CompilerServices.Unsafe": "6.0.0"
-        }
-      },
       "Microsoft.Testing.Extensions.Telemetry": {
         "type": "Transitive",
         "resolved": "2.4.0",
@@ -300,6 +280,15 @@
         "type": "Transitive",
         "resolved": "1.16.0",
         "contentHash": "3kdIIceBPumwjw279FuiVMfVENT2cGASXJgcigdySsbX2dJB8ofUgG6i47yqF/k1qu6fvNR3csrSekZPviR6kQ=="
+      },
+      "SerializerFoundation": {
+        "type": "Transitive",
+        "resolved": "1.4.2",
+        "contentHash": "EA0K1OxHMO04Av1UTkuSEOkS2ZEAThACSZKz6HTY5tzCAUOBMAB+mBFLdEhz8VU6FRZ5CSqarsLl04HWBgTmjA==",
+        "dependencies": {
+          "System.Memory": "4.6.3",
+          "System.Runtime.CompilerServices.Unsafe": "6.1.2"
+        }
       },
       "StyleCop.Analyzers.Unstable": {
         "type": "Transitive",
@@ -498,7 +487,7 @@
       "remote.linq": {
         "type": "Project",
         "dependencies": {
-          "aqua-core": "[6.0.0-alpha-004, )"
+          "aqua-core": "[6.0.0-alpha-005, )"
         }
       },
       "remote.linq.async.queryable": {
@@ -512,61 +501,61 @@
         "type": "Project",
         "dependencies": {
           "Remote.Linq": "[8.0.0-dev, )",
-          "aqua-core-messagepack": "[6.0.0-alpha-004, )"
+          "aqua-core-messagepack": "[6.0.0-alpha-005, )"
         }
       },
       "remote.linq.newtonsoft.json": {
         "type": "Project",
         "dependencies": {
           "Remote.Linq": "[8.0.0-dev, )",
-          "aqua-core-newtonsoft-json": "[6.0.0-alpha-004, )"
+          "aqua-core-newtonsoft-json": "[6.0.0-alpha-005, )"
         }
       },
       "remote.linq.protobuf": {
         "type": "Project",
         "dependencies": {
           "Remote.Linq": "[8.0.0-dev, )",
-          "aqua-core-protobuf": "[6.0.0-alpha-004, )"
+          "aqua-core-protobuf": "[6.0.0-alpha-005, )"
         }
       },
       "aqua-core": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "EjQqSNEAFLzlgNLwHpdxpnQb2SGLPoMV23bOseaqStmKYZvIDwbA67chQ+abqIcA6v2RIw4If76byT/TSB51jQ==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "HjzFVoijX0ahmDLb6AB90j8YKwYlEv0N/ivH7lEqbKqaaV54ivXj0PAnSfe7ZQHSiPsNU64OlNTBXlhR/GfitQ==",
         "dependencies": {
           "System.Reflection.Emit": "4.7.0",
-          "System.Text.Json": "10.0.12"
+          "System.Text.Json": "11.0.1"
         }
       },
       "aqua-core-messagepack": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "oNU7Z5SmOmGhMcX/cyUSR9HggUKpkeqkN6Y7+AdMRv6OwmwC1Voa/n1hz9eqbwJRpSLYn/9V9XYMMsGs55T4/Q==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "MOxK2ZMXoW8i7NrYWpI3rQwkaihTC59DE+qwtCYO+xHuOffiw2bx42YkSUjzHy5dITbQrdYzP4FIMoWRvNFYHA==",
         "dependencies": {
-          "MessagePack": "3.1.9",
-          "aqua-core": "6.0.0-alpha-004"
+          "MessagePack": "4.1.1",
+          "aqua-core": "6.0.0-alpha-005"
         }
       },
       "aqua-core-newtonsoft-json": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "Xj7zZNGyHH+VtPx7dajifcew/A8UXb1Kkg7+lbEvUhIJFnHSsCJVUOXEqEMVZmUF4NQ4jvQHOfSRiYxKLKgjTQ==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "tmZYI91qS5leIxawEd8k617GDjiHxYSvgVk8lx8YCs7vHwZ4An8oZjI3/n0txgcm6m6I6aQLZPSwC+tEZDpkPw==",
         "dependencies": {
           "Newtonsoft.Json": "13.0.4",
-          "aqua-core": "6.0.0-alpha-004"
+          "aqua-core": "6.0.0-alpha-005"
         }
       },
       "aqua-core-protobuf": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "U2mCg7eC2Q6cjaWt8ItOVq4tI3xiMboabB4JQm1o2oku5FNr6ikilqRIVpjN4pO/1l9m0FGRjxMGYohFOw4odg==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "G4TWgUUbd4RUhL5uxXI+hWWbkePGgOYleOHx2dLeqS2ETH12f4grmeBomCVx9eWd2igMlbWFLtqlgbSWTwYxKA==",
         "dependencies": {
-          "Google.Protobuf": "3.36.2",
-          "aqua-core": "6.0.0-alpha-004"
+          "Google.Protobuf": "3.37.0",
+          "aqua-core": "6.0.0-alpha-005"
         }
       },
       "System.Linq.Async.Queryable": {
@@ -707,28 +696,16 @@
       },
       "Google.Protobuf": {
         "type": "Transitive",
-        "resolved": "3.36.2",
-        "contentHash": "Ci1q1iJg74qAE5riTA2FbMS0wPbpruPQI/JQ9DrAsRo2VsSxgt1e/pmxGxgrci+pXJEgrSYg2vPl8rrStZkclQ=="
+        "resolved": "3.37.0",
+        "contentHash": "qyfUWUvKx/W+0PKypLFdM664RTkI8fCQPh3+35UsNTCVMstyhBJMmARhH1SsDLiE0tkovexp10QX6wYIPHarSA=="
       },
       "MessagePack": {
         "type": "Transitive",
-        "resolved": "3.1.9",
-        "contentHash": "9IuUiOycxveb2R4RER5yQl7qYHMeRRMghOFuI/c+A8aX8j0zEzJ9QJD0u3Sr3MrNewUUkqOcTVLW9Zn6odZyIQ==",
+        "resolved": "4.1.1",
+        "contentHash": "K3Nf2mwp+yeFfZpmKrCMiJqrdMIUGrIxp0HwzO7JOfkWz4uxel4A3cczaZP5VOUUFVxmKyfOiwCzaQwQqEl5kw==",
         "dependencies": {
-          "MessagePack.Annotations": "3.1.9",
-          "MessagePackAnalyzer": "3.1.9",
-          "Microsoft.NET.StringTools": "17.11.4"
+          "SerializerFoundation": "1.4.2"
         }
-      },
-      "MessagePack.Annotations": {
-        "type": "Transitive",
-        "resolved": "3.1.9",
-        "contentHash": "bd+/udHmQECcfdcnlLHXR+/5Oc+UdQTEwZI5M1xw8Olymcb7SPXHleMxkkBkSLiK2+fpmY+0uAR7Jy3oiPPhKA=="
-      },
-      "MessagePackAnalyzer": {
-        "type": "Transitive",
-        "resolved": "3.1.9",
-        "contentHash": "/nMSlVz4p8BjlPbgxgBfE9kHyObHvmjczShWp2rGeKMH7oVEyPd0a3Fcd6yO3Xf36Jsf2ax/VvhV28Z7F5ibmQ=="
       },
       "Microsoft.ApplicationInsights": {
         "type": "Transitive",
@@ -821,11 +798,6 @@
         "resolved": "10.0.8",
         "contentHash": "OBPo4nYhMyIbtueoC10CBm6AGAbo/A9IV8QQ/6ryZS7VvmqpGT7hunazeHLxFawRzn3oLOq4jhqhpBX4tfswWQ=="
       },
-      "Microsoft.NET.StringTools": {
-        "type": "Transitive",
-        "resolved": "17.11.4",
-        "contentHash": "mudqUHhNpeqIdJoUx2YDWZO/I9uEDYVowan89R6wsomfnUJQk6HteoQTlNjZDixhT2B4IXMkMtgZtoceIjLRmA=="
-      },
       "Microsoft.Testing.Extensions.Telemetry": {
         "type": "Transitive",
         "resolved": "2.4.0",
@@ -870,6 +842,11 @@
         "type": "Transitive",
         "resolved": "1.16.0",
         "contentHash": "3kdIIceBPumwjw279FuiVMfVENT2cGASXJgcigdySsbX2dJB8ofUgG6i47yqF/k1qu6fvNR3csrSekZPviR6kQ=="
+      },
+      "SerializerFoundation": {
+        "type": "Transitive",
+        "resolved": "1.4.2",
+        "contentHash": "EA0K1OxHMO04Av1UTkuSEOkS2ZEAThACSZKz6HTY5tzCAUOBMAB+mBFLdEhz8VU6FRZ5CSqarsLl04HWBgTmjA=="
       },
       "StyleCop.Analyzers.Unstable": {
         "type": "Transitive",
@@ -968,7 +945,7 @@
       "remote.linq": {
         "type": "Project",
         "dependencies": {
-          "aqua-core": "[6.0.0-alpha-004, )"
+          "aqua-core": "[6.0.0-alpha-005, )"
         }
       },
       "remote.linq.async.queryable": {
@@ -982,57 +959,57 @@
         "type": "Project",
         "dependencies": {
           "Remote.Linq": "[8.0.0-dev, )",
-          "aqua-core-messagepack": "[6.0.0-alpha-004, )"
+          "aqua-core-messagepack": "[6.0.0-alpha-005, )"
         }
       },
       "remote.linq.newtonsoft.json": {
         "type": "Project",
         "dependencies": {
           "Remote.Linq": "[8.0.0-dev, )",
-          "aqua-core-newtonsoft-json": "[6.0.0-alpha-004, )"
+          "aqua-core-newtonsoft-json": "[6.0.0-alpha-005, )"
         }
       },
       "remote.linq.protobuf": {
         "type": "Project",
         "dependencies": {
           "Remote.Linq": "[8.0.0-dev, )",
-          "aqua-core-protobuf": "[6.0.0-alpha-004, )"
+          "aqua-core-protobuf": "[6.0.0-alpha-005, )"
         }
       },
       "aqua-core": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "EjQqSNEAFLzlgNLwHpdxpnQb2SGLPoMV23bOseaqStmKYZvIDwbA67chQ+abqIcA6v2RIw4If76byT/TSB51jQ=="
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "HjzFVoijX0ahmDLb6AB90j8YKwYlEv0N/ivH7lEqbKqaaV54ivXj0PAnSfe7ZQHSiPsNU64OlNTBXlhR/GfitQ=="
       },
       "aqua-core-messagepack": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "oNU7Z5SmOmGhMcX/cyUSR9HggUKpkeqkN6Y7+AdMRv6OwmwC1Voa/n1hz9eqbwJRpSLYn/9V9XYMMsGs55T4/Q==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "MOxK2ZMXoW8i7NrYWpI3rQwkaihTC59DE+qwtCYO+xHuOffiw2bx42YkSUjzHy5dITbQrdYzP4FIMoWRvNFYHA==",
         "dependencies": {
-          "MessagePack": "3.1.9",
-          "aqua-core": "6.0.0-alpha-004"
+          "MessagePack": "4.1.1",
+          "aqua-core": "6.0.0-alpha-005"
         }
       },
       "aqua-core-newtonsoft-json": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "Xj7zZNGyHH+VtPx7dajifcew/A8UXb1Kkg7+lbEvUhIJFnHSsCJVUOXEqEMVZmUF4NQ4jvQHOfSRiYxKLKgjTQ==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "tmZYI91qS5leIxawEd8k617GDjiHxYSvgVk8lx8YCs7vHwZ4An8oZjI3/n0txgcm6m6I6aQLZPSwC+tEZDpkPw==",
         "dependencies": {
           "Newtonsoft.Json": "13.0.4",
-          "aqua-core": "6.0.0-alpha-004"
+          "aqua-core": "6.0.0-alpha-005"
         }
       },
       "aqua-core-protobuf": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "U2mCg7eC2Q6cjaWt8ItOVq4tI3xiMboabB4JQm1o2oku5FNr6ikilqRIVpjN4pO/1l9m0FGRjxMGYohFOw4odg==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "G4TWgUUbd4RUhL5uxXI+hWWbkePGgOYleOHx2dLeqS2ETH12f4grmeBomCVx9eWd2igMlbWFLtqlgbSWTwYxKA==",
         "dependencies": {
-          "Google.Protobuf": "3.36.2",
-          "aqua-core": "6.0.0-alpha-004"
+          "Google.Protobuf": "3.37.0",
+          "aqua-core": "6.0.0-alpha-005"
         }
       },
       "System.Linq.Async.Queryable": {
@@ -1143,28 +1120,16 @@
       },
       "Google.Protobuf": {
         "type": "Transitive",
-        "resolved": "3.36.2",
-        "contentHash": "Ci1q1iJg74qAE5riTA2FbMS0wPbpruPQI/JQ9DrAsRo2VsSxgt1e/pmxGxgrci+pXJEgrSYg2vPl8rrStZkclQ=="
+        "resolved": "3.37.0",
+        "contentHash": "qyfUWUvKx/W+0PKypLFdM664RTkI8fCQPh3+35UsNTCVMstyhBJMmARhH1SsDLiE0tkovexp10QX6wYIPHarSA=="
       },
       "MessagePack": {
         "type": "Transitive",
-        "resolved": "3.1.9",
-        "contentHash": "9IuUiOycxveb2R4RER5yQl7qYHMeRRMghOFuI/c+A8aX8j0zEzJ9QJD0u3Sr3MrNewUUkqOcTVLW9Zn6odZyIQ==",
+        "resolved": "4.1.1",
+        "contentHash": "K3Nf2mwp+yeFfZpmKrCMiJqrdMIUGrIxp0HwzO7JOfkWz4uxel4A3cczaZP5VOUUFVxmKyfOiwCzaQwQqEl5kw==",
         "dependencies": {
-          "MessagePack.Annotations": "3.1.9",
-          "MessagePackAnalyzer": "3.1.9",
-          "Microsoft.NET.StringTools": "17.11.4"
+          "SerializerFoundation": "1.4.2"
         }
-      },
-      "MessagePack.Annotations": {
-        "type": "Transitive",
-        "resolved": "3.1.9",
-        "contentHash": "bd+/udHmQECcfdcnlLHXR+/5Oc+UdQTEwZI5M1xw8Olymcb7SPXHleMxkkBkSLiK2+fpmY+0uAR7Jy3oiPPhKA=="
-      },
-      "MessagePackAnalyzer": {
-        "type": "Transitive",
-        "resolved": "3.1.9",
-        "contentHash": "/nMSlVz4p8BjlPbgxgBfE9kHyObHvmjczShWp2rGeKMH7oVEyPd0a3Fcd6yO3Xf36Jsf2ax/VvhV28Z7F5ibmQ=="
       },
       "Microsoft.ApplicationInsights": {
         "type": "Transitive",
@@ -1217,11 +1182,6 @@
         "resolved": "10.0.8",
         "contentHash": "IUQet3SY51xIFcFZKtAB6a54/Zdxs7T3SQ84kJtOD6yeXfZgiOMksACWD5qtTmXGQGFH4QYGBOT0KIO8Uy/dJw=="
       },
-      "Microsoft.NET.StringTools": {
-        "type": "Transitive",
-        "resolved": "17.11.4",
-        "contentHash": "mudqUHhNpeqIdJoUx2YDWZO/I9uEDYVowan89R6wsomfnUJQk6HteoQTlNjZDixhT2B4IXMkMtgZtoceIjLRmA=="
-      },
       "Microsoft.Testing.Extensions.Telemetry": {
         "type": "Transitive",
         "resolved": "2.4.0",
@@ -1266,6 +1226,11 @@
         "type": "Transitive",
         "resolved": "1.16.0",
         "contentHash": "3kdIIceBPumwjw279FuiVMfVENT2cGASXJgcigdySsbX2dJB8ofUgG6i47yqF/k1qu6fvNR3csrSekZPviR6kQ=="
+      },
+      "SerializerFoundation": {
+        "type": "Transitive",
+        "resolved": "1.4.2",
+        "contentHash": "EA0K1OxHMO04Av1UTkuSEOkS2ZEAThACSZKz6HTY5tzCAUOBMAB+mBFLdEhz8VU6FRZ5CSqarsLl04HWBgTmjA=="
       },
       "StyleCop.Analyzers.Unstable": {
         "type": "Transitive",
@@ -1364,7 +1329,7 @@
       "remote.linq": {
         "type": "Project",
         "dependencies": {
-          "aqua-core": "[6.0.0-alpha-004, )"
+          "aqua-core": "[6.0.0-alpha-005, )"
         }
       },
       "remote.linq.async.queryable": {
@@ -1378,57 +1343,57 @@
         "type": "Project",
         "dependencies": {
           "Remote.Linq": "[8.0.0-dev, )",
-          "aqua-core-messagepack": "[6.0.0-alpha-004, )"
+          "aqua-core-messagepack": "[6.0.0-alpha-005, )"
         }
       },
       "remote.linq.newtonsoft.json": {
         "type": "Project",
         "dependencies": {
           "Remote.Linq": "[8.0.0-dev, )",
-          "aqua-core-newtonsoft-json": "[6.0.0-alpha-004, )"
+          "aqua-core-newtonsoft-json": "[6.0.0-alpha-005, )"
         }
       },
       "remote.linq.protobuf": {
         "type": "Project",
         "dependencies": {
           "Remote.Linq": "[8.0.0-dev, )",
-          "aqua-core-protobuf": "[6.0.0-alpha-004, )"
+          "aqua-core-protobuf": "[6.0.0-alpha-005, )"
         }
       },
       "aqua-core": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "EjQqSNEAFLzlgNLwHpdxpnQb2SGLPoMV23bOseaqStmKYZvIDwbA67chQ+abqIcA6v2RIw4If76byT/TSB51jQ=="
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "HjzFVoijX0ahmDLb6AB90j8YKwYlEv0N/ivH7lEqbKqaaV54ivXj0PAnSfe7ZQHSiPsNU64OlNTBXlhR/GfitQ=="
       },
       "aqua-core-messagepack": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "oNU7Z5SmOmGhMcX/cyUSR9HggUKpkeqkN6Y7+AdMRv6OwmwC1Voa/n1hz9eqbwJRpSLYn/9V9XYMMsGs55T4/Q==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "MOxK2ZMXoW8i7NrYWpI3rQwkaihTC59DE+qwtCYO+xHuOffiw2bx42YkSUjzHy5dITbQrdYzP4FIMoWRvNFYHA==",
         "dependencies": {
-          "MessagePack": "3.1.9",
-          "aqua-core": "6.0.0-alpha-004"
+          "MessagePack": "4.1.1",
+          "aqua-core": "6.0.0-alpha-005"
         }
       },
       "aqua-core-newtonsoft-json": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "Xj7zZNGyHH+VtPx7dajifcew/A8UXb1Kkg7+lbEvUhIJFnHSsCJVUOXEqEMVZmUF4NQ4jvQHOfSRiYxKLKgjTQ==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "tmZYI91qS5leIxawEd8k617GDjiHxYSvgVk8lx8YCs7vHwZ4An8oZjI3/n0txgcm6m6I6aQLZPSwC+tEZDpkPw==",
         "dependencies": {
           "Newtonsoft.Json": "13.0.4",
-          "aqua-core": "6.0.0-alpha-004"
+          "aqua-core": "6.0.0-alpha-005"
         }
       },
       "aqua-core-protobuf": {
         "type": "CentralTransitive",
-        "requested": "[6.0.0-alpha-004, )",
-        "resolved": "6.0.0-alpha-004",
-        "contentHash": "U2mCg7eC2Q6cjaWt8ItOVq4tI3xiMboabB4JQm1o2oku5FNr6ikilqRIVpjN4pO/1l9m0FGRjxMGYohFOw4odg==",
+        "requested": "[6.0.0-alpha-005, )",
+        "resolved": "6.0.0-alpha-005",
+        "contentHash": "G4TWgUUbd4RUhL5uxXI+hWWbkePGgOYleOHx2dLeqS2ETH12f4grmeBomCVx9eWd2igMlbWFLtqlgbSWTwYxKA==",
         "dependencies": {
-          "Google.Protobuf": "3.36.2",
-          "aqua-core": "6.0.0-alpha-004"
+          "Google.Protobuf": "3.37.0",
+          "aqua-core": "6.0.0-alpha-005"
         }
       },
       "System.Linq.Async.Queryable": {

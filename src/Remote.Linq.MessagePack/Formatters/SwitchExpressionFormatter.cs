@@ -2,53 +2,70 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
+using Aqua.TypeSystem;
 using Remote.Linq.Expressions;
 
-public sealed class SwitchExpressionFormatter : IMessagePackFormatter<SwitchExpression?>
+public sealed partial class SwitchExpressionFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, SwitchExpression?>
 {
-    public static readonly SwitchExpressionFormatter Instance = new();
-
     private const int FieldCount = 4;
 
-    public void Serialize(ref MessagePackWriter writer, SwitchExpression? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, Expression?> _expressionFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, MethodInfo?> _methodFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, SwitchCase?> _switchCaseFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _expressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, Expression?>();
+        _methodFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, MethodInfo?>();
+        _switchCaseFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, SwitchCase?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, SwitchExpression? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        ExpressionFormatter.Instance.Serialize(ref writer, value.SwitchValue, options);
-        MethodInfoFormatter.Instance.Serialize(ref writer, value.Comparison, options);
-        ExpressionFormatter.Instance.Serialize(ref writer, value.DefaultExpression, options);
-        FormatterHelpers.WriteSwitchCaseList(ref writer, value.Cases, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        _expressionFormatter.Serialize(ref buffer, ref state, value.SwitchValue);
+        _methodFormatter.Serialize(ref buffer, ref state, value.Comparison);
+        _expressionFormatter.Serialize(ref buffer, ref state, value.DefaultExpression);
+        FormatterHelpers.WriteSwitchCaseList(ref buffer, ref state, _switchCaseFormatter, value.Cases);
+        state.Exit();
     }
 
-    public SwitchExpression? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref SwitchExpression? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var switchVal = len > 0 ? ExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        var comparison = len > 1 ? MethodInfoFormatter.Instance.Deserialize(ref reader, options) : null;
-        var defaultExpr = len > 2 ? ExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        var cases = len > 3 ? FormatterHelpers.ReadSwitchCaseList(ref reader, options) : null;
-        for (var i = FieldCount; i < len; i++)
+        Expression? switchVal = null;
+        MethodInfo? comparison = null;
+        Expression? defaultExpr = null;
+        List<SwitchCase>? cases = null;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: _expressionFormatter.Deserialize(ref buffer, ref state, ref switchVal); break;
+                case 1: _methodFormatter.Deserialize(ref buffer, ref state, ref comparison); break;
+                case 2: _expressionFormatter.Deserialize(ref buffer, ref state, ref defaultExpr); break;
+                case 3: cases = FormatterHelpers.ReadSwitchCaseList(ref buffer, ref state, _switchCaseFormatter); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new SwitchExpression
-        {
-            SwitchValue = switchVal!,
-            Comparison = comparison,
-            DefaultExpression = defaultExpr,
-            Cases = cases,
-        };
+        state.Exit();
+
+        value = new SwitchExpression { SwitchValue = switchVal!, Comparison = comparison, DefaultExpression = defaultExpr, Cases = cases };
     }
 }

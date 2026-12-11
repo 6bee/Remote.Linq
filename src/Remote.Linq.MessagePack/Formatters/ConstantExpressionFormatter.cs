@@ -2,43 +2,65 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
+using Aqua.TypeSystem;
 using Remote.Linq.Expressions;
 
-public sealed class ConstantExpressionFormatter : IMessagePackFormatter<ConstantExpression?>
+public sealed partial class ConstantExpressionFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, ConstantExpression?>
 {
-    public static readonly ConstantExpressionFormatter Instance = new();
-
     private const int FieldCount = 2;
 
-    public void Serialize(ref MessagePackWriter writer, ConstantExpression? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, TypeInfo?> _typeInfoFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, object?> _objectFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _typeInfoFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, TypeInfo?>();
+
+        // ConstantValueFormatter is a private tagged-union helper, not served by the factory.
+        _objectFormatter = new ConstantValueFormatter<TWriteBuffer, TReadBuffer>();
+        _objectFormatter.Initialize(resolver);
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, ConstantExpression? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        TypeInfoFormatter.Instance.Serialize(ref writer, value.Type, options);
-        ConstantValueFormatter.Instance.Serialize(ref writer, value.Value, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        _typeInfoFormatter.Serialize(ref buffer, ref state, value.Type);
+        _objectFormatter.Serialize(ref buffer, ref state, value.Value);
+        state.Exit();
     }
 
-    public ConstantExpression? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref ConstantExpression? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var type = len > 0 ? TypeInfoFormatter.Instance.Deserialize(ref reader, options) : null;
-        var val = len > 1 ? ConstantValueFormatter.Instance.Deserialize(ref reader, options) : null;
-        for (var i = FieldCount; i < len; i++)
+        TypeInfo? type = null;
+        object? val = null;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: _typeInfoFormatter.Deserialize(ref buffer, ref state, ref type); break;
+                case 1: _objectFormatter.Deserialize(ref buffer, ref state, ref val); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new ConstantExpression { Type = type!, Value = val };
+        state.Exit();
+
+        value = new ConstantExpression { Type = type!, Value = val };
     }
 }

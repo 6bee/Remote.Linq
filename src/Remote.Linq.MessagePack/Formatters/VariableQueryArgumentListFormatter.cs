@@ -2,67 +2,87 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
+using Aqua.TypeSystem;
 using Remote.Linq.DynamicQuery;
 
-public sealed class VariableQueryArgumentListFormatter : IMessagePackFormatter<VariableQueryArgumentList?>
+public sealed partial class VariableQueryArgumentListFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, VariableQueryArgumentList?>
 {
-    public static readonly VariableQueryArgumentListFormatter Instance = new();
-
     private const int FieldCount = 2;
 
-    public void Serialize(ref MessagePackWriter writer, VariableQueryArgumentList? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, TypeInfo?> _typeInfoFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, object?> _objectFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _typeInfoFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, TypeInfo?>();
+        _objectFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, object?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, VariableQueryArgumentList? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        TypeInfoFormatter.Instance.Serialize(ref writer, value.ElementType, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        _typeInfoFormatter.Serialize(ref buffer, ref state, value.ElementType);
         if (value.Values is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
         }
         else
         {
-            writer.WriteArrayHeader(value.Values.Count);
+            buffer.WriteArrayHeader(value.Values.Count);
             foreach (var item in value.Values)
             {
-                AquaValueFormatter.Instance.Serialize(ref writer, item, options);
+                _objectFormatter.Serialize(ref buffer, ref state, item);
             }
         }
+
+        state.Exit();
     }
 
-    public VariableQueryArgumentList? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref VariableQueryArgumentList? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var elementType = len > 0 ? TypeInfoFormatter.Instance.Deserialize(ref reader, options) : null;
+        TypeInfo? elementType = null;
         List<object?>? values = null;
-        if (len > 1)
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            if (!reader.TryReadNil())
+            switch (i)
             {
-                var count = reader.ReadArrayHeader();
-                values = new List<object?>(count);
-                for (var i = 0; i < count; i++)
-                {
-                    values.Add(AquaValueFormatter.Instance.Deserialize(ref reader, options));
-                }
+                case 0: _typeInfoFormatter.Deserialize(ref buffer, ref state, ref elementType); break;
+                case 1:
+                    if (!buffer.TryReadNil())
+                    {
+                        var valuesCount = buffer.ReadArrayHeader(ref state);
+                        values = [with(valuesCount)];
+                        for (var j = 0; j < valuesCount; j++)
+                        {
+                            object? item = null;
+                            _objectFormatter.Deserialize(ref buffer, ref state, ref item);
+                            values.Add(item);
+                        }
+                    }
+
+                    break;
+                default: buffer.Skip(); break;
             }
         }
 
-        for (var i = FieldCount; i < len; i++)
-        {
-            reader.Skip();
-        }
+        state.Exit();
 
-        return new VariableQueryArgumentList { ElementType = elementType!, Values = values! };
+        value = new VariableQueryArgumentList { ElementType = elementType!, Values = values! };
     }
 }

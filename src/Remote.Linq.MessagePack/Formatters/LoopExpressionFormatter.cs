@@ -4,42 +4,62 @@ namespace Remote.Linq.MessagePack.Formatters;
 
 using Remote.Linq.Expressions;
 
-public sealed class LoopExpressionFormatter : IMessagePackFormatter<LoopExpression?>
+public sealed partial class LoopExpressionFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, LoopExpression?>
 {
-    public static readonly LoopExpressionFormatter Instance = new();
-
     private const int FieldCount = 3;
 
-    public void Serialize(ref MessagePackWriter writer, LoopExpression? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, Expression?> _expressionFormatter = null!;
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, LabelTarget?> _labelTargetFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        _expressionFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, Expression?>();
+        _labelTargetFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, LabelTarget?>();
+    }
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, LoopExpression? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        ExpressionFormatter.Instance.Serialize(ref writer, value.Body, options);
-        LabelTargetFormatter.Instance.Serialize(ref writer, value.BreakLabel, options);
-        LabelTargetFormatter.Instance.Serialize(ref writer, value.ContinueLabel, options);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        _expressionFormatter.Serialize(ref buffer, ref state, value.Body);
+        _labelTargetFormatter.Serialize(ref buffer, ref state, value.BreakLabel);
+        _labelTargetFormatter.Serialize(ref buffer, ref state, value.ContinueLabel);
+        state.Exit();
     }
 
-    public LoopExpression? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref LoopExpression? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var body = len > 0 ? ExpressionFormatter.Instance.Deserialize(ref reader, options) : null;
-        var breakLabel = len > 1 ? LabelTargetFormatter.Instance.Deserialize(ref reader, options) : null;
-        var continueLabel = len > 2 ? LabelTargetFormatter.Instance.Deserialize(ref reader, options) : null;
-        for (var i = FieldCount; i < len; i++)
+        Expression? body = null;
+        LabelTarget? breakLabel = null;
+        LabelTarget? continueLabel = null;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: _expressionFormatter.Deserialize(ref buffer, ref state, ref body); break;
+                case 1: _labelTargetFormatter.Deserialize(ref buffer, ref state, ref breakLabel); break;
+                case 2: _labelTargetFormatter.Deserialize(ref buffer, ref state, ref continueLabel); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new LoopExpression { Body = body!, BreakLabel = breakLabel, ContinueLabel = continueLabel };
+        state.Exit();
+
+        value = new LoopExpression { Body = body!, BreakLabel = breakLabel, ContinueLabel = continueLabel };
     }
 }

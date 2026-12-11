@@ -2,210 +2,431 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
 using Remote.Linq.Expressions;
+using SerializerFoundation;
+
+#pragma warning disable SA1001 // Commas should not be preceded by whitespace
 
 internal static class FormatterHelpers
 {
-    internal static void WriteExpressionList(ref MessagePackWriter writer, List<Expression>? list, MessagePackSerializerOptions options)
+    internal static void WriteExpressionList<TWriteBuffer, TReadBuffer>(
+        ref TWriteBuffer buffer,
+        ref SerializeState state,
+        IMessagePackFormatter<TWriteBuffer, TReadBuffer, Expression?> formatter,
+        List<Expression>? list)
+        where TWriteBuffer : struct, IWriteBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+        where TReadBuffer : struct, IReadBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
     {
         if (list is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(list.Count);
+        state.Enter();
+        buffer.WriteArrayHeader(list.Count);
         foreach (var item in list)
         {
-            ExpressionFormatter.Instance.Serialize(ref writer, item, options);
+            formatter.Serialize(ref buffer, ref state, item);
         }
+
+        state.Exit();
     }
 
-    internal static List<Expression>? ReadExpressionList(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    internal static List<Expression>? ReadExpressionList<TWriteBuffer, TReadBuffer>(
+        ref TReadBuffer buffer,
+        ref DeserializeState state,
+        IMessagePackFormatter<TWriteBuffer, TReadBuffer, Expression?> formatter)
+        where TWriteBuffer : struct, IWriteBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+        where TReadBuffer : struct, IReadBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
             return null;
         }
 
-        var count = reader.ReadArrayHeader();
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
         var list = new List<Expression>(count);
         for (var i = 0; i < count; i++)
         {
-            list.Add(ExpressionFormatter.Instance.Deserialize(ref reader, options)!);
+            Expression? item = null;
+            formatter.Deserialize(ref buffer, ref state, ref item);
+            list.Add(item!);
         }
+
+        state.Exit();
 
         return list;
     }
 
-    internal static void WriteParameterList(ref MessagePackWriter writer, List<ParameterExpression>? list, MessagePackSerializerOptions options)
+    internal static void WriteParameterList<TWriteBuffer, TReadBuffer>(
+        ref TWriteBuffer buffer,
+        ref SerializeState state,
+        IMessagePackFormatter<TWriteBuffer, TReadBuffer, ParameterExpression?> formatter,
+        List<ParameterExpression>? list)
+        where TWriteBuffer : struct, IWriteBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+        where TReadBuffer : struct, IReadBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
     {
         if (list is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(list.Count);
+        state.Enter();
+        buffer.WriteArrayHeader(list.Count);
         foreach (var item in list)
         {
-            ParameterExpressionFormatter.Instance.Serialize(ref writer, item, options);
+            formatter.Serialize(ref buffer, ref state, item);
         }
+
+        state.Exit();
     }
 
-    internal static List<ParameterExpression>? ReadParameterList(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    internal static List<ParameterExpression>? ReadParameterList<TWriteBuffer, TReadBuffer>(
+        ref TReadBuffer buffer,
+        ref DeserializeState state,
+        IMessagePackFormatter<TWriteBuffer, TReadBuffer, ParameterExpression?> formatter)
+        where TWriteBuffer : struct, IWriteBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+        where TReadBuffer : struct, IReadBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
             return null;
         }
 
-        var count = reader.ReadArrayHeader();
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
         var list = new List<ParameterExpression>(count);
         for (var i = 0; i < count; i++)
         {
-            list.Add(ParameterExpressionFormatter.Instance.Deserialize(ref reader, options)!);
+            ParameterExpression? item = null;
+            formatter.Deserialize(ref buffer, ref state, ref item);
+            list.Add(item!);
         }
+
+        state.Exit();
 
         return list;
     }
 
-    internal static void WriteMemberInfoList(ref MessagePackWriter writer, List<Aqua.TypeSystem.MemberInfo>? list, MessagePackSerializerOptions options)
+    internal static void WriteMemberInfoList<TWriteBuffer, TReadBuffer>(
+        ref TWriteBuffer buffer,
+        ref SerializeState state,
+        IMessagePackFormatter<TWriteBuffer, TReadBuffer, Aqua.TypeSystem.MemberInfo?> formatter,
+        List<Aqua.TypeSystem.MemberInfo>? list)
+        where TWriteBuffer : struct, IWriteBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+        where TReadBuffer : struct, IReadBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
     {
         if (list is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(list.Count);
+        state.Enter();
+        buffer.WriteArrayHeader(list.Count);
         foreach (var item in list)
         {
-            MemberInfoFormatter.Instance.Serialize(ref writer, item, options);
+            formatter.Serialize(ref buffer, ref state, item);
         }
+
+        state.Exit();
     }
 
-    internal static List<Aqua.TypeSystem.MemberInfo>? ReadMemberInfoList(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    internal static List<Aqua.TypeSystem.MemberInfo>? ReadMemberInfoList<TWriteBuffer, TReadBuffer>(
+        ref TReadBuffer buffer,
+        ref DeserializeState state,
+        IMessagePackFormatter<TWriteBuffer, TReadBuffer, Aqua.TypeSystem.MemberInfo?> formatter)
+        where TWriteBuffer : struct, IWriteBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+        where TReadBuffer : struct, IReadBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
             return null;
         }
 
-        var count = reader.ReadArrayHeader();
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
         var list = new List<Aqua.TypeSystem.MemberInfo>(count);
         for (var i = 0; i < count; i++)
         {
-            list.Add(MemberInfoFormatter.Instance.Deserialize(ref reader, options)!);
+            Aqua.TypeSystem.MemberInfo? item = null;
+            formatter.Deserialize(ref buffer, ref state, ref item);
+            list.Add(item!);
         }
+
+        state.Exit();
 
         return list;
     }
 
-    internal static void WriteElementInitList(ref MessagePackWriter writer, List<ElementInit> list, MessagePackSerializerOptions options)
+    internal static void WriteElementInitList<TWriteBuffer, TReadBuffer>(
+        ref TWriteBuffer buffer,
+        ref SerializeState state,
+        IMessagePackFormatter<TWriteBuffer, TReadBuffer, ElementInit?> formatter,
+        List<ElementInit> list)
+        where TWriteBuffer : struct, IWriteBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+        where TReadBuffer : struct, IReadBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
     {
-        writer.WriteArrayHeader(list.Count);
+        state.Enter();
+        buffer.WriteArrayHeader(list.Count);
         foreach (var item in list)
         {
-            ElementInitFormatter.Instance.Serialize(ref writer, item, options);
+            formatter.Serialize(ref buffer, ref state, item);
         }
+
+        state.Exit();
     }
 
-    internal static List<ElementInit> ReadElementInitList(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    internal static List<ElementInit> ReadElementInitList<TWriteBuffer, TReadBuffer>(
+        ref TReadBuffer buffer,
+        ref DeserializeState state,
+        IMessagePackFormatter<TWriteBuffer, TReadBuffer, ElementInit?> formatter)
+        where TWriteBuffer : struct, IWriteBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+        where TReadBuffer : struct, IReadBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
     {
-        var count = reader.ReadArrayHeader();
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
         var list = new List<ElementInit>(count);
         for (var i = 0; i < count; i++)
         {
-            list.Add(ElementInitFormatter.Instance.Deserialize(ref reader, options)!);
+            ElementInit? item = null;
+            formatter.Deserialize(ref buffer, ref state, ref item);
+            list.Add(item!);
         }
+
+        state.Exit();
 
         return list;
     }
 
-    internal static void WriteMemberBindingList(ref MessagePackWriter writer, List<MemberBinding> list, MessagePackSerializerOptions options)
+    internal static void WriteMemberBindingList<TWriteBuffer, TReadBuffer>(
+        ref TWriteBuffer buffer,
+        ref SerializeState state,
+        IMessagePackFormatter<TWriteBuffer, TReadBuffer, MemberBinding?> formatter,
+        List<MemberBinding> list)
+        where TWriteBuffer : struct, IWriteBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+        where TReadBuffer : struct, IReadBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
     {
-        writer.WriteArrayHeader(list.Count);
+        state.Enter();
+        buffer.WriteArrayHeader(list.Count);
         foreach (var item in list)
         {
-            MemberBindingFormatter.Instance.Serialize(ref writer, item, options);
+            formatter.Serialize(ref buffer, ref state, item);
         }
+
+        state.Exit();
     }
 
-    internal static List<MemberBinding> ReadMemberBindingList(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    internal static List<MemberBinding> ReadMemberBindingList<TWriteBuffer, TReadBuffer>(
+        ref TReadBuffer buffer,
+        ref DeserializeState state,
+        IMessagePackFormatter<TWriteBuffer, TReadBuffer, MemberBinding?> formatter)
+        where TWriteBuffer : struct, IWriteBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+        where TReadBuffer : struct, IReadBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
     {
-        var count = reader.ReadArrayHeader();
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
         var list = new List<MemberBinding>(count);
         for (var i = 0; i < count; i++)
         {
-            list.Add(MemberBindingFormatter.Instance.Deserialize(ref reader, options)!);
+            MemberBinding? item = null;
+            formatter.Deserialize(ref buffer, ref state, ref item);
+            list.Add(item!);
         }
+
+        state.Exit();
 
         return list;
     }
 
-    internal static void WriteSwitchCaseList(ref MessagePackWriter writer, List<SwitchCase>? list, MessagePackSerializerOptions options)
+    internal static void WriteSwitchCaseList<TWriteBuffer, TReadBuffer>(
+        ref TWriteBuffer buffer,
+        ref SerializeState state,
+        IMessagePackFormatter<TWriteBuffer, TReadBuffer, SwitchCase?> formatter,
+        List<SwitchCase>? list)
+        where TWriteBuffer : struct, IWriteBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+        where TReadBuffer : struct, IReadBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
     {
         if (list is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(list.Count);
+        state.Enter();
+        buffer.WriteArrayHeader(list.Count);
         foreach (var item in list)
         {
-            SwitchCaseFormatter.Instance.Serialize(ref writer, item, options);
+            formatter.Serialize(ref buffer, ref state, item);
         }
+
+        state.Exit();
     }
 
-    internal static List<SwitchCase>? ReadSwitchCaseList(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    internal static List<SwitchCase>? ReadSwitchCaseList<TWriteBuffer, TReadBuffer>(
+        ref TReadBuffer buffer,
+        ref DeserializeState state,
+        IMessagePackFormatter<TWriteBuffer, TReadBuffer, SwitchCase?> formatter)
+        where TWriteBuffer : struct, IWriteBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+        where TReadBuffer : struct, IReadBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
             return null;
         }
 
-        var count = reader.ReadArrayHeader();
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
         var list = new List<SwitchCase>(count);
         for (var i = 0; i < count; i++)
         {
-            list.Add(SwitchCaseFormatter.Instance.Deserialize(ref reader, options)!);
+            SwitchCase? item = null;
+            formatter.Deserialize(ref buffer, ref state, ref item);
+            list.Add(item!);
         }
+
+        state.Exit();
 
         return list;
     }
 
-    internal static void WriteCatchBlockList(ref MessagePackWriter writer, List<CatchBlock>? list, MessagePackSerializerOptions options)
+    internal static void WriteCatchBlockList<TWriteBuffer, TReadBuffer>(
+        ref TWriteBuffer buffer,
+        ref SerializeState state,
+        IMessagePackFormatter<TWriteBuffer, TReadBuffer, CatchBlock?> formatter,
+        List<CatchBlock>? list)
+        where TWriteBuffer : struct, IWriteBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+        where TReadBuffer : struct, IReadBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
     {
         if (list is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(list.Count);
+        state.Enter();
+        buffer.WriteArrayHeader(list.Count);
         foreach (var item in list)
         {
-            CatchBlockFormatter.Instance.Serialize(ref writer, item, options);
+            formatter.Serialize(ref buffer, ref state, item);
         }
+
+        state.Exit();
     }
 
-    internal static List<CatchBlock>? ReadCatchBlockList(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    internal static List<CatchBlock>? ReadCatchBlockList<TWriteBuffer, TReadBuffer>(
+        ref TReadBuffer buffer,
+        ref DeserializeState state,
+        IMessagePackFormatter<TWriteBuffer, TReadBuffer, CatchBlock?> formatter)
+        where TWriteBuffer : struct, IWriteBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+        where TReadBuffer : struct, IReadBuffer
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
             return null;
         }
 
-        var count = reader.ReadArrayHeader();
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
         var list = new List<CatchBlock>(count);
         for (var i = 0; i < count; i++)
         {
-            list.Add(CatchBlockFormatter.Instance.Deserialize(ref reader, options)!);
+            CatchBlock? item = null;
+            formatter.Deserialize(ref buffer, ref state, ref item);
+            list.Add(item!);
         }
+
+        state.Exit();
 
         return list;
     }
 }
+
+#pragma warning restore SA1001

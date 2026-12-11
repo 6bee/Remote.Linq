@@ -2,45 +2,61 @@
 
 namespace Remote.Linq.MessagePack.Formatters;
 
-using Aqua.MessagePack.Formatters;
+using Aqua.TypeSystem;
 using Remote.Linq.Expressions;
 
-public sealed class ParameterExpressionFormatter : IMessagePackFormatter<ParameterExpression?>
+public sealed partial class ParameterExpressionFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, ParameterExpression?>
 {
-    public static readonly ParameterExpressionFormatter Instance = new();
-
     private const int FieldCount = 3;
 
-    public void Serialize(ref MessagePackWriter writer, ParameterExpression? value, MessagePackSerializerOptions options)
+    private IMessagePackFormatter<TWriteBuffer, TReadBuffer, TypeInfo?> _typeInfoFormatter = null!;
+
+    public void Initialize(MessagePackFormatterResolver resolver)
+        => _typeInfoFormatter = resolver.GetFormatter<TWriteBuffer, TReadBuffer, TypeInfo?>();
+
+    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, ParameterExpression? value)
     {
         if (value is null)
         {
-            writer.WriteNil();
+            buffer.WriteNil();
             return;
         }
 
-        writer.WriteArrayHeader(FieldCount);
-        writer.Write(value.ParameterName);
-        TypeInfoFormatter.Instance.Serialize(ref writer, value.ParameterType, options);
-        writer.Write(value.InstanceId);
+        state.Enter();
+        buffer.WriteArrayHeader(FieldCount);
+        buffer.WriteString(value.ParameterName);
+        _typeInfoFormatter.Serialize(ref buffer, ref state, value.ParameterType);
+        buffer.WriteInt32(value.InstanceId);
+        state.Exit();
     }
 
-    public ParameterExpression? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref ParameterExpression? value)
     {
-        if (reader.TryReadNil())
+        if (buffer.TryReadNil())
         {
-            return null;
+            value = null;
+            return;
         }
 
-        var len = reader.ReadArrayHeader();
-        var name = len > 0 ? reader.ReadString() : null;
-        var paramType = len > 1 ? TypeInfoFormatter.Instance.Deserialize(ref reader, options) : null;
-        var id = len > 2 ? reader.ReadInt32() : 0;
-        for (var i = FieldCount; i < len; i++)
+        string? name = null;
+        TypeInfo? paramType = null;
+        int id = 0;
+
+        state.Enter();
+        var count = buffer.ReadArrayHeader(ref state);
+        for (var i = 0; i < count; i++)
         {
-            reader.Skip();
+            switch (i)
+            {
+                case 0: name = buffer.ReadString(); break;
+                case 1: _typeInfoFormatter.Deserialize(ref buffer, ref state, ref paramType); break;
+                case 2: id = buffer.ReadInt32(); break;
+                default: buffer.Skip(); break;
+            }
         }
 
-        return new ParameterExpression { ParameterName = name, ParameterType = paramType!, InstanceId = id };
+        state.Exit();
+
+        value = new ParameterExpression { ParameterName = name, ParameterType = paramType!, InstanceId = id };
     }
 }
