@@ -37,11 +37,7 @@ builder.Services.AddHttpClient<IClientRepository, ClientRepository>(ConfigureHtt
 var app = builder.Build();
 
 // configure the HTTP request pipeline
-if (app.Environment.IsDevelopment())
-{
-    app.UseWebAssemblyDebugging();
-}
-else
+if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
 }

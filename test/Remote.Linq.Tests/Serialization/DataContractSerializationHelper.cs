@@ -13,6 +13,8 @@ public static class DataContractSerializationHelper
 
     public static T Clone<T>(T graph, Type[] knownTypes)
     {
+        PatchKnownTypes(ref knownTypes);
+
         var serializer = new DataContractSerializer(typeof(T), knownTypes);
         using var stream = new MemoryStream();
         serializer.WriteObject(stream, graph);
@@ -27,10 +29,24 @@ public static class DataContractSerializationHelper
     public static T CloneExpression<T>(T expression, Type[] knownTypes)
         where T : Remote.Linq.Expressions.Expression
     {
+        PatchKnownTypes(ref knownTypes);
+
         var exp1 = expression.ReplaceGenericQueryArgumentsByNonGenericArguments();
         var exp2 = Clone(exp1, knownTypes);
         var exp3 = exp2.ReplaceNonGenericQueryArgumentsByGenericArguments();
         return exp3;
+    }
+
+    private static void PatchKnownTypes(ref Type[] knownTypes)
+    {
+        var baseKnown = new[]
+        {
+            typeof(uint[]),   // used internally by BigInteger (and other ISerializable types)
+        };
+
+        knownTypes = knownTypes is null
+            ? baseKnown
+            : [.. baseKnown.Union(knownTypes)];
     }
 
     public static void SkipUnsupportedDataType(Type type, object value)

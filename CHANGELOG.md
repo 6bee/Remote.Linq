@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add .NET 11.0 framework target
 - Add MessagePack serialization backend (_Remote.Linq.MessagePack_) based on _aqua-core-messagepack_ and _MessagePack_
 
 ### Changed
@@ -23,17 +24,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Search:  ToLinqExpression<(?!Func<)([^>]+)>
   Replace: ToLinqExpression<Func<$1>>
   ```
-- Bump _Microsoft.EntityFrameworkCore_ from 10.0.9 to 10.0.12 (net8.0 9.0.19 → 9.0.20) (concerns _Remote.Linq.EntityFrameworkCore_)
+- Bump _Microsoft.EntityFrameworkCore_ (net11.0 new 11.0.1) (net10.0 10.0.9 → 10.0.16) (concerns _Remote.Linq.EntityFrameworkCore_)
 
 ### Deprecated
 
 ### Removed
 
+- Remove .NET 8.0 framework target
 - Remove project _Remote.Linq.protobuf-net_ (fully replaced by new _Remote.Linq.Protobuf_ project)
 
 ### Fixed
 
 ### Security
+
+- Pin transitive package version System.Text.Json 11.0.1 (CVE-2026-128145; CVE-2026-136570)
 
 ## [7.3.3][7.3.3] - 2026-06-16
 
