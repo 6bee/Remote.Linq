@@ -169,8 +169,8 @@ partial class ExpressionTranslationExtensions
                 exp = type is null
                     ? new RemoteLinq.ConstantExpression(constantQueryArgument)
                     : type == constantQueryArgument.Value.Type?.ToType()
-                    ? new RemoteLinq.ConstantExpression(constantQueryArgument, constantQueryArgument.Value.Type)
-                    : new RemoteLinq.ConstantExpression(constantQueryArgument, _typeInfoProvider.GetTypeInfo(type));
+                        ? new RemoteLinq.ConstantExpression(constantQueryArgument, constantQueryArgument.Value.Type)
+                        : new RemoteLinq.ConstantExpression(constantQueryArgument, _typeInfoProvider.GetTypeInfo(type));
             }
             else
             {

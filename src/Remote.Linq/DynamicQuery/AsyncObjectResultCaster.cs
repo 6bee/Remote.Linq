@@ -12,6 +12,6 @@ public sealed class AsyncObjectResultCaster : IAsyncQueryResultMapper<object>
     private readonly ObjectResultCaster _objectResultCaster = new();
 
     /// <inheritdoc/>
-    public ValueTask<TResult> MapResultAsync<TResult>(object? source, Expression expression, CancellationToken cancellation = default)
+    public ValueTask<TResult> MapResultAsync<TResult>(object? source, Expression expression, CancellationToken cancellationToken = default)
         => new(_objectResultCaster.MapResult<TResult>(source, expression)!);
 }

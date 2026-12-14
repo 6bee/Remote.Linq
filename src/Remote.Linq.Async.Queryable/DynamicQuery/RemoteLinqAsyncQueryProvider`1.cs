@@ -54,7 +54,7 @@ public class RemoteLinqAsyncQueryProvider<TSource> : IRemoteLinqAsyncQueryProvid
          => new RemoteLinqAsyncQueryable<TElement>(this, expression);
 
     /// <inheritdoc/>
-    public async ValueTask<TResult> ExecuteAsync<TResult>(SystemLinq.Expression expression, CancellationToken cancellation)
+    public async ValueTask<TResult> ExecuteAsync<TResult>(SystemLinq.Expression expression, CancellationToken token)
     {
         if (typeof(TResult).Implements(typeof(IAsyncEnumerable<>), out var genericArguments))
         {
@@ -62,38 +62,38 @@ public class RemoteLinqAsyncQueryProvider<TSource> : IRemoteLinqAsyncQueryProvid
 
             ExpressionHelper.CheckExpressionResultType<TResult>(expression);
 
-            cancellation.ThrowIfCancellationRequested();
+            token.ThrowIfCancellationRequested();
             var rlinq = _context.ExpressionTranslator.TranslateExpression(expression);
 
-            cancellation.ThrowIfCancellationRequested();
+            token.ThrowIfCancellationRequested();
 
             if (_asyncStreamProvider is not null)
             {
-                var transferItemStream = _asyncStreamProvider(rlinq, cancellation);
-                var mappedResultStream = MapAsyncEnumerable<TResult>(resultItemType, transferItemStream, cancellation);
+                var transferItemStream = _asyncStreamProvider(rlinq, token);
+                var mappedResultStream = MapAsyncEnumerable<TResult>(resultItemType, transferItemStream, token);
                 return mappedResultStream;
             }
 
-            var transferRecords = await _asyncDataProvider!(rlinq, cancellation).ConfigureAwait(false);
-            var mappedResult = await _resultMapper.MapResultAsync<TResult>(transferRecords, expression, cancellation).ConfigureAwait(false);
+            var transferRecords = await _asyncDataProvider!(rlinq, token).ConfigureAwait(false);
+            var mappedResult = await _resultMapper.MapResultAsync<TResult>(transferRecords, expression, token).ConfigureAwait(false);
             return mappedResult;
         }
         else
         {
             ExpressionHelper.CheckExpressionResultType<ValueTask<TResult>>(expression);
 
-            cancellation.ThrowIfCancellationRequested();
+            token.ThrowIfCancellationRequested();
             var rlinq = _context.ExpressionTranslator.TranslateExpression(expression);
 
             if (_asyncDataProvider is not null)
             {
-                var transferData = await _asyncDataProvider(rlinq, cancellation).ConfigureAwait(false);
-                var mappedResult = await _resultMapper.MapResultAsync<TResult>(transferData, expression, cancellation).ConfigureAwait(false);
+                var transferData = await _asyncDataProvider(rlinq, token).ConfigureAwait(false);
+                var mappedResult = await _resultMapper.MapResultAsync<TResult>(transferData, expression, token).ConfigureAwait(false);
                 return mappedResult;
             }
 
-            var transferStream = _asyncStreamProvider!(rlinq, cancellation);
-            var mappedStreamResult = await MapSingleElementStream<TResult>(transferStream, cancellation).ConfigureAwait(false);
+            var transferStream = _asyncStreamProvider!(rlinq, token);
+            var mappedStreamResult = await MapSingleElementStream<TResult>(transferStream, token).ConfigureAwait(false);
             return mappedStreamResult;
         }
     }

@@ -105,7 +105,7 @@ public abstract class QueryableResourceVisitor
     {
         private readonly ITypeInfoProvider _typeInfoProvider;
 
-        internal protected QueryableVisitor(ITypeInfoProvider? typeInfoProvider, ITypeResolver? typeResolver)
+        protected internal QueryableVisitor(ITypeInfoProvider? typeInfoProvider, ITypeResolver? typeResolver)
             : base(typeResolver)
             => _typeInfoProvider = typeInfoProvider ?? new TypeInfoProvider(false, false);
 

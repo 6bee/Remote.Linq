@@ -31,7 +31,7 @@ internal sealed class TaskAsyncQueryProvider(IExpressionTranslatorContext? conte
         => new AsyncRemoteQueryable<TElement>(this, expression);
 
     /// <inheritdoc/>
-    public ValueTask<TResult> ExecuteAsync<TResult>(Expression expression, CancellationToken cancellation)
+    public ValueTask<TResult> ExecuteAsync<TResult>(Expression expression, CancellationToken cancellationToken)
         => new(Execute<TResult>(expression)!);
 
     /// <inheritdoc/>

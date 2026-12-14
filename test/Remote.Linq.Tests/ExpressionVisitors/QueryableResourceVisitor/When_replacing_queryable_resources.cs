@@ -24,10 +24,10 @@ public class When_replacing_queryable_resources
 
         public Type ElementType => typeof(ProbeDto);
 
-        public IQueryable CreateQuery(Expression source)
+        public IQueryable CreateQuery(Expression expression)
             => throw new NotSupportedException();
 
-        public IQueryable<TElement> CreateQuery<TElement>(Expression source)
+        public IQueryable<TElement> CreateQuery<TElement>(Expression expression)
             => throw new NotSupportedException();
 
         public object Execute(Expression expression)

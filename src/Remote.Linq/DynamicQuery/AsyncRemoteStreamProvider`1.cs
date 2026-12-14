@@ -25,21 +25,21 @@ public sealed class AsyncRemoteStreamProvider<TSource> : IAsyncRemoteStreamProvi
     }
 
     /// <inheritdoc/>
-    public async IAsyncEnumerable<TResult> ExecuteAsyncRemoteStream<TResult>(Expression expression, [EnumeratorCancellation] CancellationToken cancellation)
+    public async IAsyncEnumerable<TResult> ExecuteAsyncRemoteStream<TResult>(Expression expression, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         ExpressionHelper.CheckExpressionResultType<TResult>(expression);
 
-        cancellation.ThrowIfCancellationRequested();
+        cancellationToken.ThrowIfCancellationRequested();
         var rlinq = _context.ExpressionTranslator.TranslateExpression(expression);
 
-        cancellation.ThrowIfCancellationRequested();
-        var asyncEnumerable = _dataProvider(rlinq, cancellation);
+        cancellationToken.ThrowIfCancellationRequested();
+        var asyncEnumerable = _dataProvider(rlinq, cancellationToken);
 
-        cancellation.ThrowIfCancellationRequested();
-        await foreach (var resultItem in asyncEnumerable.WithCancellation(cancellation))
+        cancellationToken.ThrowIfCancellationRequested();
+        await foreach (var resultItem in asyncEnumerable.WithCancellation(cancellationToken))
         {
-            cancellation.ThrowIfCancellationRequested();
-            var result = await _resultMapper.MapResultAsync<TResult>(resultItem, expression, cancellation).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            var result = await _resultMapper.MapResultAsync<TResult>(resultItem, expression, cancellationToken).ConfigureAwait(false);
             yield return result;
         }
     }

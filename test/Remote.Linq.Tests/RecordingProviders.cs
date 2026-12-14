@@ -189,11 +189,11 @@ internal sealed class PassthroughAsyncQueryResultMapper<TSource> : IAsyncQueryRe
     public object? ConfiguredResult { get; set; }
 
     /// <inheritdoc/>
-    public ValueTask<TResult> MapResultAsync<TResult>(TSource? source, SystemLinq.Expression expression, CancellationToken cancellation = default)
+    public ValueTask<TResult> MapResultAsync<TResult>(TSource? source, SystemLinq.Expression expression, CancellationToken cancellationToken = default)
     {
         InvocationCount++;
         LastExpression = expression;
-        LastToken = cancellation;
+        LastToken = cancellationToken;
         TResult? result = ConfiguredResult is null ? (TResult?)(object?)source : (TResult?)ConfiguredResult;
         return new ValueTask<TResult>(result!);
     }

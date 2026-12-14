@@ -63,9 +63,7 @@ public abstract class EntityFrameworkExpressionExecutor<TDataTranferObject> : As
         {
             if (!expression.Type.Implements(typeof(Task<>), out var resultType))
             {
-                resultType = [.. task
-                    .GetType()
-                    .GetGenericArguments()];
+                resultType = [.. task.GetType().GetGenericArguments()];
             }
 
             if (resultType.Length is not 1)

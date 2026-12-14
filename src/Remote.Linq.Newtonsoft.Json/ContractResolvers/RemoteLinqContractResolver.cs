@@ -37,13 +37,13 @@ public sealed class RemoteLinqContractResolver : DefaultContractResolver
 
     public override JsonContract ResolveContract(Type type)
         => _decorated is null || IsTypeHandled(type)
-        ? base.ResolveContract(type)
-        : _decorated.ResolveContract(type);
+            ? base.ResolveContract(type)
+            : _decorated.ResolveContract(type);
 
     protected override JsonContract CreateContract(Type objectType)
         => IsTypeHandled(objectType)
-        ? CreateObjectContract(objectType)
-        : base.CreateContract(objectType);
+            ? CreateObjectContract(objectType)
+            : base.CreateContract(objectType);
 
     protected override JsonObjectContract CreateObjectContract(Type objectType)
     {

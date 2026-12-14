@@ -16,7 +16,7 @@ public interface IAsyncQueryResultMapper<in TSource>
     /// <typeparam name="TResult">Target type.</typeparam>
     /// <param name="source">Source value to me mapped.</param>
     /// <param name="expression">The query expression for the source value.</param>
-    /// <param name="cancellation">Cancellation token for the async operation.</param>
+    /// <param name="cancellationToken">Cancellation token for the async operation.</param>
     /// <returns>A <see cref="ValueTask{TResult}"/> representing the mapped value.</returns>
-    ValueTask<TResult> MapResultAsync<TResult>(TSource? source, Expression expression, CancellationToken cancellation = default);
+    ValueTask<TResult> MapResultAsync<TResult>(TSource? source, Expression expression, CancellationToken cancellationToken = default);
 }

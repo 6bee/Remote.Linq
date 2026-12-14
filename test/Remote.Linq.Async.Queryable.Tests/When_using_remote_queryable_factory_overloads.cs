@@ -40,10 +40,10 @@ public class When_using_remote_queryable_factory_overloads
 
         public CancellationToken LastToken { get; private set; }
 
-        public ValueTask<TResult> MapResultAsync<TResult>(T? source, SystemLinq.Expression expression, CancellationToken cancellation = default)
+        public ValueTask<TResult> MapResultAsync<TResult>(T? source, SystemLinq.Expression expression, CancellationToken cancellationToken = default)
         {
             InvocationCount++;
-            LastToken = cancellation;
+            LastToken = cancellationToken;
             return new ValueTask<TResult>((TResult)(object)source!);
         }
     }

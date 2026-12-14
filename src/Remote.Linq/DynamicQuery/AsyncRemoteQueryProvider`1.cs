@@ -64,15 +64,15 @@ public sealed class AsyncRemoteQueryProvider<TSource> : IAsyncRemoteQueryProvide
         => this.InvokeAndUnwrap<object?>(_executeMethod, expression);
 
     /// <inheritdoc/>
-    public async ValueTask<TResult> ExecuteAsync<TResult>(SystemLinq.Expression expression, CancellationToken cancellation)
+    public async ValueTask<TResult> ExecuteAsync<TResult>(SystemLinq.Expression expression, CancellationToken cancellationToken)
     {
         ExpressionHelper.CheckExpressionResultType<TResult>(expression);
 
         var rlinq = _context.ExpressionTranslator.TranslateExpression(expression);
 
-        var dataRecords = await _asyncDataProvider(rlinq, cancellation).ConfigureAwait(false);
+        var dataRecords = await _asyncDataProvider(rlinq, cancellationToken).ConfigureAwait(false);
 
-        var result = await _resultMapper.MapResultAsync<TResult>(dataRecords, expression, cancellation).ConfigureAwait(false);
+        var result = await _resultMapper.MapResultAsync<TResult>(dataRecords, expression, cancellationToken).ConfigureAwait(false);
 
         return result;
     }

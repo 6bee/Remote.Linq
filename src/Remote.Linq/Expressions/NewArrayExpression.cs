@@ -41,7 +41,7 @@ public sealed class NewArrayExpression : Expression
     public List<Expression> Expressions { get; set; } = null!;
 
     public override string ToString()
-        => NewArrayType == NewArrayType.NewArrayBounds
+        => NewArrayType is NewArrayType.NewArrayBounds
         ? $"new {Type}[lenght]"
         : $"new {Type}[] {{ {Expressions.StringJoin(", ")} }}";
 }

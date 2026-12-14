@@ -11,6 +11,6 @@ using System.Linq.Expressions;
 public sealed class AsyncDynamicResultMapper(IDynamicObjectMapper? mapper = null) : IAsyncQueryResultMapper<DynamicObject>
 {
     /// <inheritdoc/>
-    public ValueTask<TResult> MapResultAsync<TResult>(DynamicObject? source, Expression expression, CancellationToken cancellation = default)
+    public ValueTask<TResult> MapResultAsync<TResult>(DynamicObject? source, Expression expression, CancellationToken cancellationToken = default)
         => new(DynamicResultMapper.MapToType<TResult>(source, mapper, expression)!);
 }

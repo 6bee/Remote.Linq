@@ -137,19 +137,12 @@ public sealed class When_evaluating_entity_framework_core_expressions : IDisposa
 
     private sealed class RecordingTypeResolver : ITypeResolver
     {
-        public Type ResolveType(TypeInfo typeInfo) => typeInfo.ToType();
+        public Type ResolveType(TypeInfo type) => type.ToType();
     }
 
-    private sealed class RecordingKnownTypeProvider : IIsKnownTypeProvider
+    private sealed class RecordingKnownTypeProvider(Type knownType) : IIsKnownTypeProvider
     {
-        private readonly Type _knownType;
-
-        public RecordingKnownTypeProvider(Type knownType)
-        {
-            _knownType = knownType;
-        }
-
-        public bool IsKnownType(Type type) => type == _knownType;
+        public bool IsKnownType(Type type) => type == knownType;
     }
 
     private sealed class RecordingValueMapper : IDynamicObjectMapper
