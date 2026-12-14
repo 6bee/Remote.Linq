@@ -1,30 +1,22 @@
 // Copyright (c) Christof Senn. All rights reserved. See license.txt in the project root for license information.
 
-namespace DemoStartUp;
-
 using Client;
 using Server;
 using static CommonHelper;
 
-internal static class Program
-{
-    private static void Main(string[] args)
-    {
-        ParseContextArgs(args);
-        Title("Entity Framework");
-        const int port = 8899;
+ParseContextArgs(args);
+Title("Entity Framework");
+const int port = 8899;
 
-        PrintSetup("Starting TCP service...");
-        using var serviceHost = new TcpServer(port);
-        serviceHost.RunAsyncQueryService(new QueryService().ExecuteQueryAsync);
+PrintSetup("Starting TCP service...");
+await using var serviceHost = new TcpServer(port);
+_ = serviceHost.RunAsyncQueryService(new QueryService().ExecuteQueryAsync);
 
-        PrintSetup("Starting client demo...");
-        PrintSetup("-------------------------------------------------");
-        new Demo(() => new RemoteRepository("localhost", port)).RunAsyncDemo();
+PrintSetup("Starting client demo...");
+PrintSetup("-------------------------------------------------");
+await new Demo(() => new RemoteRepository("localhost", port)).RunDemoAsync().ConfigureAwait(false);
 
-        PrintSetup();
-        PrintSetup("-------------------------------------------------");
-        PrintSetup("Done.");
-        WaitForEnterKey();
-    }
-}
+PrintSetup();
+PrintSetup("-------------------------------------------------");
+PrintSetup("Done.");
+WaitForEnterKey();

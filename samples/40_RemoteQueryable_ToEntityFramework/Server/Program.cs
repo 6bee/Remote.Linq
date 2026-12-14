@@ -1,18 +1,11 @@
 // Copyright (c) Christof Senn. All rights reserved. See license.txt in the project root for license information.
 
-namespace Server;
-
+using Server;
 using static CommonHelper;
 
-internal static class Program
-{
-    private static void Main()
-    {
-        Title("Entity Framework [Server]");
-        using var serviceHost = new TcpServer(8899);
-        serviceHost.RunAsyncQueryService(new QueryService().ExecuteQueryAsync);
+Title("Entity Framework [Server]");
+await using var serviceHost = new TcpServer(8899);
+_ = serviceHost.RunAsyncQueryService(new QueryService().ExecuteQueryAsync);
 
-        PrintServerReady();
-        WaitForEnterKey();
-    }
-}
+PrintServerReady();
+WaitForEnterKey();

@@ -48,6 +48,8 @@ public static class SystemExpressionEvaluator
             case ExpressionType.Lambda:
             case ExpressionType.Loop:
             case ExpressionType.New:
+            case ExpressionType.NewArrayBounds:
+            case ExpressionType.NewArrayInit:
             case ExpressionType.Parameter:
             case ExpressionType.Quote:
             case ExpressionType.Throw:

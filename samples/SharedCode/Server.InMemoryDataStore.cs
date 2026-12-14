@@ -106,8 +106,7 @@ public sealed partial class InMemoryDataStore
         var queryableType = typeof(IEnumerable<>).MakeGenericType(type);
         var dataset = GetType()
             .GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-            .Where(p => queryableType.IsAssignableFrom(p.PropertyType))
-            .FirstOrDefault()?
+            .FirstOrDefault(p => queryableType.IsAssignableFrom(p.PropertyType))?
             .GetValue(this) as IEnumerable;
         return dataset?.AsQueryable() ?? throw new NotSupportedException($"No queryable resource available for type {type}");
     };

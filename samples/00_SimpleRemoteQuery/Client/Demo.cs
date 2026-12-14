@@ -25,13 +25,26 @@ public class Demo : IDemo
         PrintSetup();
     }
 
+    public static void PrintDemoDescription()
+    {
+        PrintSetup("""
+            This sample client retrieves data from the backend by using:
+             a) traditional data services (get by id/name)
+             b) typed remote linq data services (dynamic filtering, sorting, and paging)
+             c) a single generic remote linq data service (dynamic filtering, sorting, and paging)
+            """);
+        PrintSetup();
+    }
+
     private static void TraditionalQuery()
     {
         PrintHeader("a) QUERY PRODUCTS AND ORDERS THE TRADITIONAL WAY");
 
         PrintNote("Retrieve orders for product 'Car' having an order quantity bigger than one.");
-        PrintNote("ATTENTION: Filtering based on items count is performed on the client.");
-        PrintNote("           Hence, all orders have to be retrieved from backend first.");
+        PrintNote("""
+            ATTENTION: Filtering based on items count is performed on the client.
+                       Hence, all orders have to be retrieved from backend first.
+            """);
 
         using var serviceProxy = new ServiceProxy<ITraditionalDataService>("net.tcp://localhost:8080/traditionaldataservice");
 

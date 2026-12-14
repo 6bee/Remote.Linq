@@ -7,12 +7,9 @@ using System.IO;
 using System.Security;
 using static CommonHelper;
 
-public class Client : IDemo
+public class Client(string ip, int port) : IDemo
 {
-    private readonly RemoteRepository _repo;
-
-    public Client(string ip, int port)
-        => _repo = new RemoteRepository(ip, port);
+    private readonly RemoteRepository _repo = new(ip, port);
 
     public void Run()
     {

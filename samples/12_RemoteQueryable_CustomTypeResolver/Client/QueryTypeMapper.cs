@@ -6,9 +6,9 @@ using Aqua.TypeSystem;
 
 public class QueryTypeMapper : TypeInfoProvider
 {
-    public override TypeInfo GetTypeInfo(Type type, bool? includePropertyInfosOverride = null, bool? setMemberDeclaringTypesOverride = null)
+    public override TypeInfo GetTypeInfo(Type type, bool? includePropertyInfos = null, bool? setMemberDeclaringTypes = null)
     {
-        TypeInfo typeInfo = base.GetTypeInfo(type, includePropertyInfosOverride, setMemberDeclaringTypesOverride);
+        TypeInfo typeInfo = base.GetTypeInfo(type, includePropertyInfos, setMemberDeclaringTypes);
         if (typeInfo?.Namespace == "Client.ClientModel")
         {
             typeInfo.Namespace = "Common.Model";

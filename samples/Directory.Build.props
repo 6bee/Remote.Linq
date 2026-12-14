@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project>
 
   <Import Project="$(MSBuildThisFileDirectory)..\Directory.Build.props" />
@@ -12,12 +12,6 @@
     <TargetFramework Condition="'$(TargetFramework)' == ''">netstandard2.0</TargetFramework>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(DemoCommandLine)' == 'true'">
-    <OutputType Condition="'$(OutputType)' == ''">Exe</OutputType>
-    <TargetFramework Condition="'$(TargetFramework)' == ''">net8.0</TargetFramework>
-    <ApplicationIcon Condition=" '$(OutputType)' == 'Exe' ">$(MSBuildThisFileDirectory)..\remotelinq-w.ico</ApplicationIcon>
-  </PropertyGroup>
-
   <PropertyGroup>
     <Nullable>disable</Nullable>
     <SignAssembly>false</SignAssembly>
@@ -29,7 +23,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Remove="aqua.tool.Validation" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" />
   </ItemGroup>
 
 </Project>

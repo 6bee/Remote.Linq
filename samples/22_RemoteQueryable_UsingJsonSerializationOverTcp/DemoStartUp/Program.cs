@@ -1,29 +1,22 @@
 // Copyright (c) Christof Senn. All rights reserved. See license.txt in the project root for license information.
 
-namespace DemoStartUp;
-
+using Client;
 using static CommonHelper;
 
-internal static class Program
-{
-    private static void Main(string[] args)
-    {
-        ParseContextArgs(args);
-        Title("JSON Serialization over TCP/IP");
-        const string host = "localhost";
-        const int port = 8899;
+ParseContextArgs(args);
+Title("JSON Serialization over TCP/IP");
+const string host = "localhost";
+const int port = 8899;
 
-        PrintSetup("Starting TCP service...");
-        using var serviceHost = new Server.TcpServer(port);
-        serviceHost.RunQueryService(new Server.QueryService().ExecuteQuery);
+PrintSetup("Starting TCP service...");
+await using var serviceHost = new Server.TcpServer(port);
+_ = serviceHost.RunQueryServiceAsync(new Server.QueryService().ExecuteQuery);
 
-        PrintSetup("Starting client demo...");
-        PrintSetup("-------------------------------------------------");
-        new Client.Demo(() => new Client.RemoteRepository(host, port)).RunDemo();
+PrintSetup("Starting client demo...");
+PrintSetup("-------------------------------------------------");
+new Demo(() => new RemoteRepository(host, port)).RunDemo();
 
-        PrintSetup();
-        PrintSetup("-------------------------------------------------");
-        PrintSetup("Done.");
-        WaitForEnterKey();
-    }
-}
+PrintSetup();
+PrintSetup("-------------------------------------------------");
+PrintSetup("Done.");
+WaitForEnterKey();

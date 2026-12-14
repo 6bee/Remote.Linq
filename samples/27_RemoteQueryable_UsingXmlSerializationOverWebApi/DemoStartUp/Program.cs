@@ -1,29 +1,22 @@
 // Copyright (c) Christof Senn. All rights reserved. See license.txt in the project root for license information.
 
-namespace DemoStartUp;
-
+using Client;
 using static CommonHelper;
 
-internal static class Program
-{
-    private static void Main(string[] args)
-    {
-        ParseContextArgs(args);
-        Title("Xml Serialization over Web API");
-        const string host = "localhost";
-        const int port = 8089;
+ParseContextArgs(args);
+Title("Xml Serialization over Web API");
+const string host = "localhost";
+const int port = 8089;
 
-        PrintSetup("Starting Web API service...");
-        using var webServer = new Server.WebApiServer(port);
-        webServer.Open();
+PrintSetup("Starting Web API service...");
+using var webServer = new Server.WebApiServer(port);
+webServer.Open();
 
-        PrintSetup("Starting client demo...");
-        PrintSetup("-------------------------------------------------");
-        new Client.AsyncDemo(() => new Client.RemoteRepository(host, port)).RunAsyncDemo();
+PrintSetup("Starting client demo...");
+PrintSetup("-------------------------------------------------");
+await new AsyncDemo(() => new RemoteRepository(host, port)).RunDemoAsync().ConfigureAwait(false);
 
-        PrintSetup();
-        PrintSetup("-------------------------------------------------");
-        PrintSetup("Done.");
-        WaitForEnterKey();
-    }
-}
+PrintSetup();
+PrintSetup("-------------------------------------------------");
+PrintSetup("Done.");
+WaitForEnterKey();

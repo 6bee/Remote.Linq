@@ -32,6 +32,7 @@
     <Rule Id="SA1205" Action="None" />
     <Rule Id="SA1309" Action="None" />
     <Rule Id="SA1312" Action="Info" />
+    <Rule Id="SA1504" Action="None" />
     <Rule Id="SX1101" Action="Warning" />
   </Rules>
 </RuleSet>

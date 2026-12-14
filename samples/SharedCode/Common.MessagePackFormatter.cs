@@ -3,48 +3,51 @@
 namespace Common;
 
 using MessagePack;
+using System.Buffers;
+using System.Buffers.Binary;
 using System.IO;
+using System.IO.Pipelines;
 
 public static class MessagePackFormatter
 {
-    private static readonly MessagePackSerializerOptions _options = MessagePackSerializerOptions.Standard.ConfigureRemoteLinq();
+    private static readonly MessagePackSerializerOptions _options = MessagePackSerializerOptions.Default.ConfigureRemoteLinq();
 
     /// <summary>
     /// Write serialized object to stream using MessagePack serializer.
     /// </summary>
-    public static async ValueTask WriteAsync<T>(this Stream stream, T obj, CancellationToken cancellation = default)
+    public static async ValueTask WriteAsync<T>(this Stream stream, T obj, CancellationToken cancellationToken = default)
     {
-        byte[] bin;
-        byte datatype;
-        if (obj is Exception exception)
-        {
-            datatype = 1;
-            bin = MessagePackSerializer.Serialize(exception.Message, _options, cancellation);
-        }
-        else
-        {
-            datatype = 0;
-            bin = MessagePackSerializer.Serialize(obj, _options, cancellation);
-        }
+        var writer = new ArrayBufferWriter<byte>();
 
-        stream.WriteByte(datatype);
-        var len = BitConverter.GetBytes(bin.Length);
-        stream.WriteByte((byte)len.Length);
-        await stream.WriteAsync(len, cancellation).ConfigureAwait(false);
-        await stream.WriteAsync(bin, cancellation).ConfigureAwait(false);
+        var datatype = obj is Exception ? (byte)1 : (byte)0;
+
+        var payload = obj is Exception exception
+            ? MessagePackSerializer.Serialize(exception.Message, _options)
+            : MessagePackSerializer.Serialize(obj, _options);
+
+        var header = writer.GetSpan(6);
+        header[0] = datatype;
+        header[1] = 4;
+
+        BinaryPrimitives.WriteInt32LittleEndian(header[2..], payload.Length);
+        writer.Advance(6);
+
+        writer.Write(payload);
+
+        await stream.WriteAsync(writer.WrittenMemory, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
     /// Read and deserialze object from stream using MessagePack serializer.
     /// </summary>
-    public static async ValueTask<T> ReadAsync<T>(this Stream stream, CancellationToken cancellation = default)
+    public static async ValueTask<T> ReadAsync<T>(this Stream stream, CancellationToken cancellationToken = default)
     {
         var t = stream.ReadByte();
         bool isException = t is 1;
 
         var c = stream.ReadByte();
         var len = new byte[c];
-        if (await stream.ReadAsync(len, 0, len.Length, cancellation).ConfigureAwait(false) != len.Length)
+        if (await stream.ReadAsync(len, 0, len.Length, cancellationToken).ConfigureAwait(false) != len.Length)
         {
             throw new IOException("Failed to read data");
         }
@@ -61,7 +64,7 @@ public static class MessagePackFormatter
         do
         {
             var length = Math.Min(buffer.Length, messageSize - count);
-            var size = await stream.ReadAsync(buffer, 0, length, cancellation).ConfigureAwait(false);
+            var size = await stream.ReadAsync(buffer, 0, length, cancellationToken).ConfigureAwait(false);
             Array.Copy(buffer, 0, bin, count, size);
             count += size;
         }
@@ -69,11 +72,11 @@ public static class MessagePackFormatter
 
         if (isException)
         {
-            var exceptionMessage = MessagePackSerializer.Deserialize<string>(bin, _options, cancellation);
+            var exceptionMessage = MessagePackSerializer.Deserialize<string>(bin, _options);
             throw new Exception(exceptionMessage);
         }
 
-        var obj = MessagePackSerializer.Deserialize<T>(bin, _options, cancellation);
+        var obj = MessagePackSerializer.Deserialize<T>(bin, _options);
         return obj;
     }
 }

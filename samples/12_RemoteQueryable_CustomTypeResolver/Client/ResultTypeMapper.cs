@@ -6,19 +6,18 @@ using Aqua.TypeSystem;
 
 public class ResultTypeMapper : TypeResolver
 {
-    public override Type ResolveType(TypeInfo typeInfo)
+    public override Type ResolveType(TypeInfo type)
     {
-        if (typeInfo is null)
+        if (type is null)
         {
             return null;
         }
 
-        if (typeInfo.Namespace == "Common.Model")
+        if (type.Namespace is "Common.Model")
         {
-            typeInfo.Namespace = "Client.ClientModel";
+            type.Namespace = "Client.ClientModel";
         }
 
-        Type type = base.ResolveType(typeInfo);
-        return type;
+        return base.ResolveType(type);
     }
 }
