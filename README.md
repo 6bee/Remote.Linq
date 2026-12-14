@@ -28,6 +28,8 @@ Building a LINQ interface for custom services is made a breeze by using _Remote.
 * Translate LINQ expressions into serializable expression trees (remote LINQ expression) and vice versa.
 * Build remote single-type query services (paging, sorting, filtering).
 * Build remote complex LINQ query services (arbitrary LINQ query including joins, groupings, aggregations, projections, etc.).
+* Compose remote queries as `IQueryable<T>` (synchronous), `IAsyncRemoteQueryable<T>` (asynchronous) or `IAsyncRemoteStreamQueryable<T>` (async stream).
+* Built-in [System.Text.Json][json-text-package] serialization support for _Remote.Linq_ types.
 
 ## Scope
 
@@ -37,9 +39,23 @@ Remote.Linq makes it super easy to implement a service that executes LINQ querie
 
 Write operations (insert/update/delete) have to be implemented by other means if needed. _[InfoCarrier.Core][infocarrier-repo]_ or _[EfCore.Client][efcore-client-repo]_ might be interesting for such scenarios.
 
+## Packages
+
+Each package ships with its own README (also embedded into the NuGet package) with detailed usage instructions.
+
+| Package                                         | Description                                                                                                                                  |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Remote.Linq][readme-core]                       | Core library: expression translation, remote queryables (sync, async, async stream), eager-loading (`Include`) and System.Text.Json support. |
+| [Remote.Linq.Async.Queryable][readme-async]      | Interoperability with [Interactive Extensions (Ix.NET)][ix-net-repo] / [System.Linq.Async.Queryable][ix-net-async-queryable-package].            |
+| [Remote.Linq.EntityFramework][readme-ef]         | Remote LINQ extensions for [Entity Framework 6][ef6-package]: server-side execution, client-side eager-loading.                                |
+| [Remote.Linq.EntityFrameworkCore][readme-efcore] | Remote LINQ extensions for [Entity Framework Core][efcore-package]: server-side execution, client-side eager-loading and DB functions.        |
+| [Remote.Linq.MessagePack][readme-msgpack]        | [MessagePack][messagepack-package] serialization for _Remote.Linq_ types.                                                                       |
+| [Remote.Linq.Newtonsoft.Json][readme-jsonnet]    | [Json.NET][json-net-package] serialization settings for _Remote.Linq_ types.                                                                    |
+| [Remote.Linq.Protobuf][readme-proto]             | Schema-first [Google.Protobuf][protobuf-package] serialization for _Remote.Linq_ types.                                                         |
+
 ## How to Use
 
-Check-out _Remote.Linq.Samples.sln_ and _samples_ folder for a number of sample use cases.
+Check-out _Remote.Linq.Samples.sln_ and the _samples_ folder for a number of sample use cases.
 
 ### Client Code Sample
 
@@ -123,133 +139,68 @@ public class QueryService : IQueryService
 
 ```C#
 IAsyncRemoteQueryable<TEntity> asyncQuery =
-  RemoteQueryable.Factory.CreateAsyncQueryable<TEntity>(...);
-TEntity[] result = await asyncQuery.ToArrayAsync();
+    RemoteQueryable.Factory.CreateAsyncQueryable<TEntity>(...);
+TEntity[] result = (await asyncQuery.ExecuteAsync()).ToArray();
 
-// where interface IAsyncRemoteQueryable<out T> is IRemoteQueryable<out T> is IQueryable<out T>
+// where IAsyncRemoteQueryable<out T> is IQueryable<out T>
 ```
 
 ### Async Stream Code Sample
 
 ```C#
 IAsyncRemoteStreamQueryable<TEntity> asyncStreamQuery =
-  RemoteQueryable.Factory.CreateAsyncStreamQueryable<TEntity>(...);
-await foreach (TEntity item in asyncStreamQuery)
+    RemoteQueryable.Factory.CreateAsyncStreamQueryable<TEntity>(...);
+await foreach (TEntity item in asyncStreamQuery.ExecuteAsyncRemoteStream())
 {
 }
 
-// where interface IAsyncRemoteStreamQueryable<out T> is IQueryable<out T>
+// where IAsyncRemoteStreamQueryable<out T> is IQueryable<out T>
 ```
 
-See _[MS tutorial on async streams][async-stream-ms-doc]_ for more info.
+See [MS tutorial on async streams][async-stream-ms-doc] for more info.
 
-# Remote.Linq.Async.Queryable
+## Serialization Backends
 
-Provides interoperability with _Interactive Extensions ([Ix.NET][ix-net-repo] / [System.Linq.Async.Queryable][ix-net-async-queryable-package])_.
+_Remote.Linq_ expression trees are strongly typed and serializable. Pick the serialization backend that fits your stack - each one registers the required converters, formatters or mappers for _Remote.Linq_ types:
 
-## How to Use
+| Package                       | Backend                                   | Configuration                                                                              |
+| ----------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `Remote.Linq`                 | [System.Text.Json][json-text-package]     | `new JsonSerializerOptions().ConfigureRemoteLinq()`                                         |
+| `Remote.Linq.Newtonsoft.Json` | [Json.NET][json-net-package]              | `new JsonSerializerSettings().ConfigureRemoteLinq()`                                        |
+| `Remote.Linq.MessagePack`     | [MessagePack][messagepack-package]        | `MessagePackSerializerOptions.Default.ConfigureRemoteLinq()`                                |
+| `Remote.Linq.Protobuf`        | [Google.Protobuf][protobuf-package]       | `ProtoOptions.WithRemoteLinqTypesOptimized` with `RemoteLinqProtobufSerializer`             |
 
 ```C#
-System.Linq.IAsyncQueryable<TEntity> asyncQuery =
-  RemoteQueryable.Factory.CreateAsyncQueryable<TEntity>(...);
-await foreach (TEntity item in asyncQuery)
-{
-}
+// System.Text.Json (included in Remote.Linq)
+JsonSerializerOptions options = new JsonSerializerOptions().ConfigureRemoteLinq();
+string json = JsonSerializer.Serialize(value, options);
+
+// Json.NET (Remote.Linq.Newtonsoft.Json)
+JsonSerializerSettings settings = new JsonSerializerSettings().ConfigureRemoteLinq();
+string json = JsonConvert.SerializeObject(value, settings);
+
+// MessagePack (Remote.Linq.MessagePack)
+MessagePackSerializerOptions mpOptions = MessagePackSerializerOptions.Default.ConfigureRemoteLinq();
+byte[] bin = MessagePackSerializer.Serialize(value, mpOptions);
+
+// Google.Protobuf (Remote.Linq.Protobuf)
+ProtoOptions protoOptions = ProtoOptions.WithRemoteLinqTypesOptimized;
+byte[] data = RemoteLinqProtobufSerializer.Serialize(value, protoOptions);
 ```
 
-# Remote.Linq.EntityFramework / Remote.Linq.EntityFrameworkCore
+> **Note:** The former _Remote.Linq.Text.Json_ package has been deprecated and its functionality is now included in the _Remote.Linq_ package.
 
-Remote linq extensions for _[Entity Framework][ef6-package]_ and _[Entity Framework Core][efcore-package]_.
+## Development
 
-These packages are used on server side to apply queries to EFs `DbContext`.
+* Main solution: `Remote.Linq.slnx`
+* Samples solution: `Remote.Linq.Samples.sln`
+* Build & test: `build.bat` (runs `dotnet test` on the main solution in `Release`)
+* Clean: `clean.bat`
+* Run all samples: `run_all_samples.bat`
 
-The only reason to include one of these packages in a client side project is to enable utilization of query features specific to _EF6_ and _EF Core_:
+## License
 
-* Apply eager-loading (`Include`-expressions)
-
-* Make use of DB functions</br>
-  e.g. `queryable.Where(x => Microsoft.EntityFrameworkCore.EF.Functions.Like(x.Name, "%fruit%"))`
-
-## How to Use
-
-### Client Code Sample
-
-Query blogs including (i.e. eager loading) posts and owners
-
-```C#
-using var repository = new RemoteRepository();
-var blogs = repository.Blogs
-    .Include(x => x.Posts)
-    .ThenInclude(x => x.Owner)
-    .ToList();
-```
-
-### Server Code Sample
-
-Execute query on database via _EF Core_
-
-```C#
-public DynamicObject ExecuteQuery(Expression queryExpression)
-{
-    using var dbContext = new DbContext();
-    return queryExpression.ExecuteWithEntityFrameworkCore(dbContext);
-}
-```
-
-# Remote.Linq.Newtonsoft.Json
-
-Provides _[Json.NET][json-net-package]_ serialization settings for _Remote.Linq_ types.
-
-## How to Use
-
-```C#
-// Serialization
-TValue value = ...;
-JsonSerializerSettings serializerSettings = new JsonSerializerSettings().ConfigureRemoteLinq(); 
-string json = JsonConvert.SerializeObject(value, serializerSettings); 
-TValue copy = JsonConvert.DeserializeObject<TValue>(json, serializerSettings); 
-```
-
-# Remote.Linq.Text.Json
-
-Note: This package has been deprecated and is now included in Remote.Linq.
-
-Provides _[System.Text.Json][json-text-package]_ serialization settings for _Remote.Linq_ types.
-
-## How to Use
-
-```C#
-// Serialization
-TValue value = ...;
-JsonSerializerOptions serializerOptions = new JsonSerializerOptions().ConfigureRemoteLinq();
-string json = JsonSerializer.Serialize(value, serializerOptions);
-TValue copy = JsonSerializer.Deserialize<TValue>(json, serializerOptions);
-```
-
-```C#
-// Microsoft.AspNetCore.Hosting [WebHostBuilder]
-new WebHostBuilder()
-  .ConfigureServices(services => services
-    .AddMvcCore()
-    .AddJsonOptions(options => options.JsonSerializerOptions.ConfigureRemoteLinq()));
-```
-
-```C#
-// Microsoft.AspNetCore.Hosting [WebApplicationBuilder]
-var builder = WebApplication.CreateBuilder();
-builder.Services
-  .AddMvcCore()
-  .AddJsonOptions(options => options.JsonSerializerOptions.ConfigureRemoteLinq());
-```
-
-```C#
-// System.Net.Http.HttpClient
-TValue value = ...;
-Uri uri = ...;
-var serializerOptions = new JsonSerializerOptions().ConfigureRemoteLinq();
-using var httpClient = new HttpClient();
-await httpClient.PostAsJsonAsync(uri, value, serializerOptions);
-```
+Remote.Linq is licensed under the [MIT License][lic-link].
 
 [5]: https://codecov.io/gh/6bee/Remote.Linq/branch/main/graph/badge.svg
 [6]: https://codecov.io/gh/6bee/Remote.Linq
@@ -274,9 +225,9 @@ await httpClient.PostAsJsonAsync(uri, value, serializerOptions);
 [27]: https://img.shields.io/myget/aqua/vpre/Remote.Linq.EntityFrameworkCore.svg?label=myget
 [28]: https://www.myget.org/feed/aqua/package/nuget/Remote.Linq.EntityFrameworkCore
 [29]: https://img.shields.io/nuget/v/Remote.Linq.MessagePack.svg
-[30]: https://www.nuget.org/packages/Remote.Linq.MessagePack.Json
+[30]: https://www.nuget.org/packages/Remote.Linq.MessagePack
 [31]: https://img.shields.io/myget/aqua/vpre/Remote.Linq.MessagePack.svg?label=myget
-[32]: https://www.myget.org/feed/aqua/package/nuget/Remote.Linq.MessagePack.Json
+[32]: https://www.myget.org/feed/aqua/package/nuget/Remote.Linq.MessagePack
 [33]: https://img.shields.io/nuget/v/Remote.Linq.Newtonsoft.Json.svg
 [34]: https://www.nuget.org/packages/Remote.Linq.Newtonsoft.Json
 [35]: https://img.shields.io/myget/aqua/vpre/Remote.Linq.Newtonsoft.Json.svg?label=myget
@@ -295,7 +246,7 @@ await httpClient.PostAsJsonAsync(uri, value, serializerOptions);
 [pub-badge]: https://github.com/6bee/Remote.Linq/actions/workflows/publish.yml/badge.svg
 [pub-link]: https://github.com/6bee/Remote.Linq/actions/workflows/publish.yml
 
-[async-stream-ms-doc]: https://docs.microsoft.com/en-us/dotnet/csharp/whats-new/tutorials/generate-consume-asynchronous-stream
+[async-stream-ms-doc]: https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/tutorials/generate-consume-asynchronous-stream
 [ef6-package]: https://www.nuget.org/packages/EntityFramework/
 [efcore-package]: https://www.nuget.org/packages/Microsoft.EntityFrameworkCore/
 [infocarrier-repo]: https://github.com/azabluda/InfoCarrier.Core
@@ -304,4 +255,13 @@ await httpClient.PostAsJsonAsync(uri, value, serializerOptions);
 [ix-net-async-queryable-package]: https://www.nuget.org/packages/System.Linq.Async.Queryable/
 [json-net-package]: https://www.nuget.org/packages/Newtonsoft.Json/
 [json-text-package]: https://www.nuget.org/packages/System.Text.Json/
+[messagepack-package]: https://www.nuget.org/packages/MessagePack
+[protobuf-package]: https://www.nuget.org/packages/Google.Protobuf
 [re-linq-repo]: https://github.com/re-motion/Relinq
+[readme-core]: src/Remote.Linq/README.md
+[readme-async]: src/Remote.Linq.Async.Queryable/README.md
+[readme-ef]: src/Remote.Linq.EntityFramework/README.md
+[readme-efcore]: src/Remote.Linq.EntityFrameworkCore/README.md
+[readme-msgpack]: src/Remote.Linq.MessagePack/README.md
+[readme-jsonnet]: src/Remote.Linq.Newtonsoft.Json/README.md
+[readme-proto]: src/Remote.Linq.Protobuf/README.md
