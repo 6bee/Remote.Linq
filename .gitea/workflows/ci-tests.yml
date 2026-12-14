@@ -9,7 +9,7 @@ jobs:
   test:
     name: Test
 
-    runs-on: dotnet-10.0
+    runs-on: dotnet-11.0
 
     defaults:
       run:
@@ -17,7 +17,7 @@ jobs:
 
     strategy:
       matrix:
-        framework: [net10.0]
+        framework: [net11.0]
 
     steps:
 
