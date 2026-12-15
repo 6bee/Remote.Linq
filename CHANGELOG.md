@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Replace: ToLinqExpression<Func<$1>>
   ```
 - Bump _Microsoft.EntityFrameworkCore_ (net11.0 new 11.0.1) (net10.0 10.0.9 → 10.0.16) (concerns _Remote.Linq.EntityFrameworkCore_)
+- Exclude array creation (expression type `NewArrayBounds` and `NewArrayInit`) from local expression evaluation
 
 ### Deprecated
 
